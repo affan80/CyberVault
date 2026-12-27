@@ -131,6 +131,8 @@
       if(index>=0) target.tasks[index]=record; else target.tasks.push(record);
       target.updatedAt = new Date().toISOString();
       await saveRecord(target);
+      $('plannerDate').value = date;
+      await loadDaily();
     } else {
       const index = dailyTasks.findIndex(t=>t.id===record.id);
       if(index>=0) dailyTasks[index]=record; else dailyTasks.push(record);
