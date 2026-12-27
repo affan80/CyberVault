@@ -13,7 +13,7 @@
 
   function parseMarkers(source) {
     const text = String(source || '');
-    const marker = /\\{\\{cybervault-image:([A-Za-z0-9_-]+)\\|([^{}]*)\\}\\}/g;
+    const marker = /\{\{cybervault-image:([A-Za-z0-9_-]+)\|([^{}]*)\}\}/g;
     const parts = [];
     let cursor = 0;
     let match;
