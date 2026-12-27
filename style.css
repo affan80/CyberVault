@@ -519,3 +519,18 @@ textarea { min-height:95px; resize:vertical; }
 .planning-page .roadmap-card-grid[hidden],
 .planning-page .roadmap-table-wrap[hidden],
 .planning-page .roadmap-detail[hidden] { display:none !important; }
+
+.planning-dashboard-summary { padding:20px 22px; }
+.planning-dashboard-summary-head { display:flex; align-items:center; justify-content:space-between; gap:15px; margin:8px 0 15px; }
+.planning-dashboard-summary-head h2 { margin:0 0 5px; font-size:19px; }
+.planning-dashboard-summary-head p { margin:0; font-size:12px; }
+.planning-dashboard-summary-head>a { font-size:12px; white-space:nowrap; }
+.planning-dashboard-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+.planning-dashboard-stats article { display:flex; flex-direction:column; gap:5px; padding:13px; border:1px solid var(--border); border-radius:10px; background:#0e1827; }
+.planning-dashboard-stats span { color:var(--muted); font-size:11px; }
+.planning-dashboard-stats strong { font-size:24px; }
+.planning-dashboard-stats small { color:var(--muted); font-size:10px; }
+@media(max-width:600px) {
+  .planning-dashboard-summary-head { align-items:flex-start; flex-direction:column; }
+  .planning-dashboard-stats { grid-template-columns:1fr; }
+}
