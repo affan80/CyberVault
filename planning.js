@@ -119,6 +119,11 @@
     const record = {id:editingTaskId || uid(),title:data.title.trim(),date,priority:data.priority,start:data.start,end:data.end,notes:data.notes.trim(),done:editingTaskId ? !!dailyTasks.find(t=>t.id===editingTaskId)?.done : false};
     $('taskDialog').close();
     if (date !== selectedDate()) {
+      if (editingTaskId) {
+        dailyTasks = dailyTasks.filter(task => task.id !== editingTaskId);
+        await persistDaily();
+        renderDaily();
+      }
       const records = await allRecords();
       let target = records.find(r=>r.kind==='planning-day'&&r.date===date) || {id:'planning-day:'+date,kind:'planning-day',date,focus:'',reflection:'',tasks:[]};
       target.tasks = Array.isArray(target.tasks)?target.tasks:[];
