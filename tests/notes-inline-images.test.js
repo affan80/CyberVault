@@ -4,15 +4,15 @@ const { createMarker, parseMarkers } = require('../notes-inline-images.js');
 
 test('round-trips an image marker and keeps text around its insertion point', () => {
   const marker = createMarker('image-123', 'Router output');
-  assert.deepEqual(parseMarkers(`Before\\n\\n${marker}\\n\\nAfter`), [
-    { type: 'text', value: 'Before\\n\\n' },
+  assert.deepEqual(parseMarkers(`Before\n\n${marker}\n\nAfter`), [
+    { type: 'text', value: 'Before\n\n' },
     { type: 'image', id: 'image-123', description: 'Router output' },
-    { type: 'text', value: '\\n\\nAfter' },
+    { type: 'text', value: '\n\nAfter' },
   ]);
 });
 
 test('parses multiple screenshots in their original order', () => {
-  const source = `${createMarker('first', 'First')}\\n${createMarker('second', 'Second')}`;
+  const source = `${createMarker('first', 'First')}\n${createMarker('second', 'Second')}`;
   assert.deepEqual(parseMarkers(source).filter(part => part.type === 'image').map(part => part.id), ['first', 'second']);
 });
 
