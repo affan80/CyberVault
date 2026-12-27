@@ -1,7 +1,7 @@
 # Inline screenshots in Notes — implementation plan
 
 ## Acceptance criteria
-- A user can choose an image and insert it at the current cursor/selection in a saved note.
+- A user can choose an image and insert it at the current cursor/selection in an existing note or a newly auto-saved note.
 - A description is collected and appears as a caption in preview and read view.
 - Image markers retain their position among surrounding text after save/reopen.
 - Multiple screenshots in one note render in order.
