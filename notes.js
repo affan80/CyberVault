@@ -11,15 +11,15 @@
   const typeName=t=>({note:'Note',ctf:'CTF journal',lab:'Lab journal',command:'Command',cve:'CVE record',mitre:'MITRE ATT&CK',owasp:'OWASP',ioc:'IOC',investigation:'Investigation'}[t]||'Note');
   function markdown(src){
     const imageBlocks=[],segments=window.CyberVaultInlineImages.parseMarkers(src||'');
-    const markedSource=segments.map(part=>{if(part.type!=='image')return part.value;const index=imageBlocks.push(\`<figure class="note-inline-image" data-note-image-id="\${esc(part.id)}"><div class="note-inline-image-placeholder">Loading screenshot…</div><figcaption>\${esc(part.description||'Screenshot')}</figcaption></figure>\`)-1;return \`@@IMAGE\${index}@@\`;}).join('');
+    const markedSource=segments.map(part=>{if(part.type!=='image')return part.value;const index=imageBlocks.push('<figure class="note-inline-image" data-note-image-id="'+esc(part.id)+'"><div class="note-inline-image-placeholder">Loading screenshot…</div><figcaption>'+esc(part.description||'Screenshot')+'</figcaption></figure>')-1;return '@@IMAGE'+index+'@@';}).join('');
     let s=esc(markedSource); const blocks=[];
-    s=s.replace(/\`\`\`([\w+-]*)\n([\s\S]*?)\`\`\`/g,(_,lang,code)=>{const i=blocks.push(\`<pre><code class="language-\${esc(lang)}">\${code.replace(/\n$/,'')}</code></pre>\`)-1;return \`@@CODE\${i}@@\`;});
+    s=s.replace(/\x60{3}([\w+-]*)\n([\s\S]*?)\x60{3}/g,(_,lang,code)=>{const i=blocks.push('<pre><code class="language-'+esc(lang)+'">'+code.replace(/\n$/,'')+'</code></pre>')-1;return '@@CODE'+i+'@@';});
     s=s.replace(/^### (.*)$/gm,'<h3>$1</h3>').replace(/^## (.*)$/gm,'<h2>$1</h2>').replace(/^# (.*)$/gm,'<h1>$1</h1>');
     s=s.replace(/^&gt; (.*)$/gm,'<blockquote>$1</blockquote>').replace(/^[-*] (.*)$/gm,'<li>$1</li>').replace(/(<li>[\s\S]*?<\/li>)/g,'<ul>$1</ul>');
-    s=s.replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\*(.+?)\*/g,'<em>$1</em>').replace(/\`([^\`]+)\`/g,'<code>$1</code>');
-    s=s.replace(/\[\[([^\]]+)\]\]/g,(_,name)=>\`<a href="#" class="note-internal-link" data-note-title="\${esc(name)}">\${esc(name)}</a>\`);
+    s=s.replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\*(.+?)\*/g,'<em>$1</em>').replace(/\x60([^\x60]+)\x60/g,'<code>$1</code>');
+    s=s.replace(/\[\[([^\]]+)\]\]/g,(_,name)=>'<a href="#" class="note-internal-link" data-note-title="'+esc(name)+'">'+esc(name)+'</a>');
     s=s.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,'<a href="$2" target="_blank" rel="noopener noreferrer">$1 ↗</a>');
-    s=s.split(/\n{2,}/).map(p=>/^<(h[1-3]|ul|pre|blockquote)/.test(p)||/^@@(?:CODE|IMAGE)\d+@@$/.test(p)?p:\`<p>\${p.replace(/\n/g,'<br>')}</p>\`).join('');
+    s=s.split(/\n{2,}/).map(p=>/^<(h[1-3]|ul|pre|blockquote)/.test(p)||/^@@(?:CODE|IMAGE)\d+@@$/.test(p)?p:'<p>'+p.replace(/\n/g,'<br>')+'</p>').join('');
     return s.replace(/@@CODE(\d+)@@/g,(_,i)=>blocks[Number(i)]||'').replace(/@@IMAGE(\d+)@@/g,(_,i)=>imageBlocks[Number(i)]||'');
   }
   function content(){return editorView?editorView.state.doc.toString():$('noteContent').value;}
