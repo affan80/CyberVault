@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080c14">
+  <title>Notes & Knowledge Base | CyberVault</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="notes.js" defer></script>
+</head>
+<body class="workspace-page">
+  <div class="topbar"><div class="container topbar-inner">
+    <a class="logo" href="index.html">AFFAN<span> / CYBER ROADMAP</span></a>
+    <nav class="nav">
+      <a href="index.html">Dashboard</a>
+      <a href="phase-1.html">Phase 1</a>
+      <a href="phase-2.html">Phase 2</a>
+      <a href="phase-3.html">Phase 3</a>
+      <a href="workspace.html">Workspace</a>
+      <a class="active" href="notes.html">Notes</a>
+    </nav>
+  </div></div>
+  <main class="container workspace-main notes-page-main">
+    <header class="workspace-hero">
+      <div>
+        <div class="kicker">CYBERVAULT KNOWLEDGE SYSTEM</div>
+        <h1>Notes & Intelligence</h1>
+        <p class="muted">A dedicated place for technical notes, CTF and lab journals, commands, vulnerability intelligence, investigations, and connected knowledge.</p>
+      </div>
+      <a class="button-link" href="workspace.html">← Back to workspace</a>
+    </header>
+    <section class="notes-page-content">
+          <div class="notes-header"><div><div class="kicker">CYBERMAP INTELLIGENCE</div><h2>Knowledge Base</h2><p class="muted">Technical notes, CTF journals, vulnerability intelligence and connected knowledge.</p></div><button class="primary" id="newNote">＋ Create note</button></div>
+          <div class="notes-toolbar"><input id="notesSearch" placeholder="Search notes, commands, CVEs, techniques…"><select id="notesTypeFilter"><option value="">All content</option><option value="note">Notes</option><option value="ctf">CTF journal</option><option value="command">Command library</option><option value="cve">CVE records</option><option value="mitre">MITRE ATT&CK</option><option value="owasp">OWASP</option><option value="ioc">IOC records</option><option value="investigation">Investigations</option><option value="lab">Lab journal</option></select><button id="notesExportMarkdown">Export Markdown</button><button id="openNotesSync">Cloud sync</button></div>
+          <div class="notes-tabs" role="tablist"><button class="active" data-notes-tab="home">Overview</button><button data-notes-tab="all">All notes</button><button data-notes-tab="collections">Collections</button><button data-notes-tab="graph">Knowledge graph</button><button data-notes-tab="commands">Commands</button><button data-notes-tab="intel">Cyber intelligence</button><button data-notes-tab="journal">CTF & lab journal</button></div>
+          <div class="notes-panel active" id="notes-panel-home"><div id="notesStats" class="notes-stats"></div><div class="notes-home-grid"><div class="notes-card"><div class="notes-card-head"><h3>Collections</h3><button id="newNoteFolder">＋ Folder</button></div><div id="notesFolderList" class="notes-folder-grid"></div></div><div class="notes-card"><div class="notes-card-head"><h3>Recently updated</h3><button data-notes-tab="all">View all</button></div><div id="notesRecent" class="notes-list"></div></div></div></div>
+          <div class="notes-panel" id="notes-panel-all"><div id="notesList" class="notes-list"></div></div>
+          <div class="notes-panel" id="notes-panel-collections"><div class="notes-card"><div class="notes-card-head"><h3>Manage collections</h3><button id="newNoteFolder2">＋ New collection</button></div><div id="notesCollections" class="notes-folder-grid"></div></div></div>
+          <div class="notes-panel" id="notes-panel-graph"><div class="notes-card"><div class="notes-card-head"><div><h3>Knowledge graph</h3><p class="muted">Connections are inferred from [[internal links]], shared tags and categories.</p></div><button id="refreshGraph">↻ Refresh</button></div><div id="notesGraph" class="notes-graph"></div><div id="graphLegend" class="muted small">Select a node to open its note. Drag nodes to rearrange the graph.</div></div></div>
+          <div class="notes-panel" id="notes-panel-commands"><div class="notes-card"><div class="notes-card-head"><h3>Command library</h3><button data-create-type="command" class="primary">＋ Add command</button></div><div id="notesCommands" class="notes-list"></div></div></div>
+          <div class="notes-panel" id="notes-panel-intel"><div class="notes-module-grid"><article class="notes-card"><h3>Vulnerability intelligence</h3><p class="muted">CVE records, CVSS, affected products and remediation.</p><button data-create-type="cve">＋ Add CVE</button><div id="notesCves" class="notes-list"></div></article><article class="notes-card"><h3>MITRE ATT&CK</h3><p class="muted">Technique references, detection ideas and mitigations.</p><button data-create-type="mitre">＋ Add technique note</button><div id="notesMitre" class="notes-list"></div></article><article class="notes-card"><h3>OWASP</h3><p class="muted">Application security categories and defensive guidance.</p><button data-create-type="owasp">＋ Add OWASP note</button><div id="notesOwasp" class="notes-list"></div></article><article class="notes-card"><h3>IOC library</h3><p class="muted">Document indicators, source, context and confidence.</p><button data-create-type="ioc">＋ Add IOC</button><div id="notesIoc" class="notes-list"></div></article><article class="notes-card"><h3>Investigations</h3><p class="muted">Incident observations, timeline and evidence references.</p><button data-create-type="investigation">＋ New investigation</button><div id="notesInvestigations" class="notes-list"></div></article></div></div>
+          <div class="notes-panel" id="notes-panel-journal"><div class="notes-module-grid"><article class="notes-card"><h3>CTF journal</h3><p class="muted">Document authorized challenge work, observations and lessons.</p><button data-create-type="ctf" class="primary">＋ New CTF entry</button><div id="notesCtf" class="notes-list"></div></article><article class="notes-card"><h3>Lab journal</h3><p class="muted">Record lab setup, experiments, outcomes and defensive learning.</p><button data-create-type="lab">＋ New lab entry</button><div id="notesLab" class="notes-list"></div></article></div></div>
+          <div id="noteList" hidden></div>
+        </section>
+        
+  </main>
+  <dialog id="detailDialog" class="workspace-dialog wide-dialog"><div id="detailContent"></div><div class="dialog-actions"><button id="closeDetail">Close</button></div></dialog>
+  
+  <dialog id="noteEditorDialog" class="note-editor-dialog"><form id="noteEditorForm"><div class="note-editor-top"><div><div class="kicker">CYBERMAP KNOWLEDGE BASE</div><h2 id="noteEditorHeading">Create note</h2><span id="noteSaveState" class="muted small">Local-first · Autosave</span></div><button type="button" id="closeNoteEditor" class="icon-button">✕</button></div><div class="note-meta-grid"><label>Title<input id="noteTitle" required placeholder="e.g. Understanding TLS handshake"></label><label>Type<select id="noteType"><option value="note">Technical note</option><option value="ctf">CTF journal</option><option value="lab">Lab journal</option><option value="command">Command</option><option value="cve">CVE record</option><option value="mitre">MITRE ATT&CK</option><option value="owasp">OWASP</option><option value="ioc">IOC record</option><option value="investigation">Investigation</option></select></label><label>Category<input id="noteCategory" placeholder="Networking, Linux, Blue Team…"></label><label>Tags<input id="noteTags" placeholder="TLS, HTTPS, Cryptography"></label><label>Collection<select id="noteFolder"><option value="">Unfiled</option></select></label><label>Related assessment<select id="noteAssessment"><option value="">Not linked</option></select></label></div><div class="note-editor-layout"><section class="note-edit-column"><div class="note-editor-toolbar"><button type="button" data-md="**|**">Bold</button><button type="button" data-md="## |">Heading</button><button type="button" data-md="- |">List</button><button type="button" data-md="`|`">Code</button><button type="button" data-md="[|](url)">Link</button><button type="button" id="insertInternalLink">[[ Link note ]]</button><button type="button" id="attachNoteFiles">＋ Attach</button><input id="noteAttachmentsInput" type="file" multiple hidden></div><div id="codeMirrorMount"><textarea id="noteContent" spellcheck="false" placeholder="# Start writing in Markdown…
+
+Use [[Another note]] to link notes.
+
+```bash
+ip addr show
+```"></textarea></div></section><section class="note-preview-column"><div class="note-preview-heading">LIVE PREVIEW</div><article id="notePreview" class="markdown-preview"></article></section></div><div class="note-editor-bottom"><span id="noteWordCount" class="muted small">0 words</span><div><button type="button" id="noteVersionHistory">Version history</button><button type="button" id="exportCurrentNote">Export .md</button><button type="submit" class="primary">Save note</button></div></div></form></dialog>
+  <dialog id="noteFolderDialog" class="workspace-dialog"><form id="noteFolderForm"><h2>New collection</h2><label>Collection name<input id="noteFolderName" required></label><div class="dialog-actions"><button type="button" id="cancelNoteFolder">Cancel</button><button class="primary">Create</button></div></form></dialog>
+  <dialog id="noteHistoryDialog" class="workspace-dialog"><h2>Version history</h2><div id="noteHistoryList"></div><div class="dialog-actions"><button type="button" id="closeNoteHistory">Close</button></div></dialog>
+  <dialog id="noteSyncDialog" class="workspace-dialog"><form id="noteSyncForm"><h2>Optional cloud synchronization</h2><p class="muted">Connect an HTTPS endpoint implementing the CyberMap Notes Sync API. Your token is kept in memory only.</p><label>Sync API URL<input id="noteSyncUrl" type="url" placeholder="https://your-domain.example/api/notes/sync" required></label><label>Bearer token (optional)<input id="noteSyncToken" type="password" autocomplete="off" placeholder="Token is not saved"></label><p class="small muted">The endpoint must support GET and PUT with JSON: { schemaVersion: 1, notes: [], folders: [] }. Notes are merged by ID and latest updatedAt. File attachments remain local.</p><div class="dialog-actions"><button type="button" id="cancelNotesSync">Cancel</button><button class="primary" type="submit">Sync now</button></div><p id="noteSyncStatus" class="muted small"></p></form></dialog>
+  
+  <footer class="container">CyberVault Notes · Local-first knowledge base · Data stays in this browser unless you configure a sync endpoint.</footer>
+</body>
+</html>
