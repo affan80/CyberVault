@@ -86,7 +86,7 @@
     try{await put('records',record);closeForm();await refresh();}catch(err){alert('Could not save this record: '+err.message);}
   });
   $('newAssessment').onclick=$('quickAddAssessment').onclick=()=>{switchView('assessments');openForm('assessments');};
-  $('newFinding').onclick=()=>openForm('findings');$('newLink').onclick=()=>openForm('links');$('newNote').onclick=()=>openForm('notes');$('newReport').onclick=()=>openForm('reports');
+  $('newFinding').onclick=()=>openForm('findings');$('newLink').onclick=()=>openForm('links');$('newReport').onclick=()=>openForm('reports');
   $('assessmentSearch').oninput=render;$('assessmentStatus').onchange=render;$('assessmentTypeFilter').onchange=render;
   document.body.addEventListener('click',async e=>{
     const action=e.target.closest('[data-action]'); if(action){const {action:act,kind,id}=action.dataset;
