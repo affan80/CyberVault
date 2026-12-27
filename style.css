@@ -534,3 +534,10 @@ textarea { min-height:95px; resize:vertical; }
   .planning-dashboard-summary-head { align-items:flex-start; flex-direction:column; }
   .planning-dashboard-stats { grid-template-columns:1fr; }
 }
+
+/* Inline screenshots inside notes */
+.note-inline-image { margin:20px 0; padding:12px; border:1px solid var(--border); border-radius:12px; background:#0c1522; overflow:hidden; }
+.note-inline-image-content { display:block; width:auto; max-width:100%; max-height:620px; height:auto; margin:0 auto; border-radius:8px; object-fit:contain; }
+.note-inline-image figcaption { margin-top:10px; color:var(--muted); font-size:12px; line-height:1.55; text-align:center; overflow-wrap:anywhere; }
+.note-inline-image-placeholder { padding:26px 12px; color:var(--muted); font-size:12px; text-align:center; }
+.note-inline-image.is-missing { border-style:dashed; }
