@@ -26,7 +26,7 @@ Let a user place screenshots at the exact cursor position inside any CyberVault 
 ## Design decisions
 - The editor remains Markdown/CodeMirror.
 - Each screenshot marker contains an attachment ID and URL-encoded description; the binary stays in IndexedDB.
-- Insertion is available after the note has been saved once, matching the existing attachment workflow.
+- For an existing note, insertion uses its current record. For a new note, clicking Insert screenshot first saves it once the title is present, then opens the image picker.
 - Images are local-first, with object URLs created only for rendering and revoked when no longer needed.
 - Missing/deleted attachment blobs render a clear placeholder rather than breaking the note.
 - Existing note export remains text Markdown; markers are retained, while local image binaries remain in the browser as they do today.
