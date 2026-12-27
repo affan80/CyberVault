@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cybersecurity Workspace | Cyber Roadmap</title><link rel="stylesheet" href="style.css">
+  <script src="workspace.js" defer></script>
+  <script src="notes.js" defer></script>
+</head>
+<body class="workspace-page">
+  <div class="topbar"><div class="container topbar-inner">
+    <a class="logo" href="index.html">AFFAN<span> / CYBER ROADMAP</span></a>
+    <nav class="nav"><a href="index.html">Dashboard</a><a href="phase-1.html">Phase 1</a><a href="phase-2.html">Phase 2</a><a href="phase-3.html">Phase 3</a><a class="active" href="workspace.html">Workspace</a></nav>
+  </div></div>
+  <main class="container workspace-main">
+    <header class="workspace-hero"><div><div class="kicker">PERSONAL SECURITY OPERATIONS</div><h1>Cybersecurity Workspace</h1><p class="muted">Document assessments, manage findings, and keep your screenshots, evidence, notes, reports and references connected.</p></div><button class="primary" id="quickAddAssessment">＋ New assessment</button></header>
+    <section class="workspace-stats" id="workspaceStats">
+      <article class="panel"><span class="muted">Assessments</span><strong id="statAssessments">0</strong><small>All recorded assessments</small></article>
+      <article class="panel"><span class="muted">Open findings</span><strong id="statFindings">0</strong><small>Require attention</small></article>
+      <article class="panel"><span class="muted">Stored files</span><strong id="statFiles">0</strong><small>Screenshots and evidence</small></article>
+      <article class="panel"><span class="muted">Notes & reports</span><strong id="statDocs">0</strong><small>Documentation records</small></article>
+    </section>
+    <div class="workspace-layout">
+      <aside class="panel workspace-sidebar"><div class="kicker">WORKSPACE</div>
+        <button class="side-link selected" data-view="overview">▦ Overview</button>
+        <button class="side-link" data-view="assessments">▤ Assessments</button>
+        <button class="side-link" data-view="findings">⌕ Findings</button>
+        <button class="side-link" data-view="screenshots">▧ Screenshots</button>
+        <button class="side-link" data-view="evidence">▣ Evidence</button>
+        <button class="side-link" data-view="links">↗ References & links</button>
+        <button class="side-link" data-view="notes">✎ Notes</button>
+        <button class="side-link" data-view="reports">▧ Reports</button>
+        <div class="sidebar-note">Your workspace data is stored in this browser on this device. Export backups regularly.</div>
+      </aside>
+      <div class="workspace-content">
+        <section class="view active" id="view-overview">
+          <div class="section-heading compact"><div><div class="kicker">AT A GLANCE</div><h2>Workspace overview</h2></div></div>
+          <div class="content-grid">
+            <article class="panel"><div class="kicker">ASSESSMENT MANAGEMENT</div><h3>Record your security work</h3><p class="muted">Create assessments, define authorized scope, record methodology and track remediation.</p><button class="primary" data-go="assessments">Open assessments</button></article>
+            <article class="panel"><div class="kicker">DOCUMENTATION</div><h3>Keep everything connected</h3><p class="muted">Attach screenshots, original evidence, reference links and reports to the relevant assessment.</p><button data-go="evidence">Manage evidence</button></article>
+          </div>
+          <div class="section-heading compact"><div><div class="kicker">RECENT WORK</div><h2>Recently updated assessments</h2></div><button data-go="assessments">View all</button></div>
+          <div id="recentAssessments" class="record-list"></div>
+          <div class="toolbar"><button id="exportBackup">Export workspace backup</button><label class="file-button">Import backup<input id="importBackup" type="file" accept="application/json"></label></div>
+        </section>
+
+        <section class="view" id="view-assessments">
+          <div class="section-heading compact"><div><div class="kicker">SECURITY WORK</div><h2>Assessments</h2></div><button class="primary" id="newAssessment">＋ New assessment</button></div>
+          <div class="toolbar"><input id="assessmentSearch" placeholder="Search assessments…"><select id="assessmentStatus"><option value="">All statuses</option><option>Draft</option><option>In Progress</option><option>Under Review</option><option>Completed</option><option>Archived</option></select><select id="assessmentTypeFilter"><option value="">All types</option><option>Vulnerability Assessment</option><option>Network Security Assessment</option><option>Web Application Security</option><option>Penetration Testing</option><option>Digital Forensics</option><option>Incident Response</option><option>Security Audit</option><option>Configuration Audit</option><option>Malware Analysis</option><option>Other</option></select></div>
+          <div id="assessmentList" class="record-list"></div>
+        </section>
+
+        <section class="view" id="view-findings"><div class="section-heading compact"><div><div class="kicker">ISSUE TRACKING</div><h2>Findings</h2></div><button class="primary" id="newFinding">＋ Add finding</button></div><p class="muted">Findings are associated with an assessment and include severity, affected asset, evidence and remediation.</p><div id="findingList" class="record-list"></div></section>
+        <section class="view" id="view-screenshots"><div class="section-heading compact"><div><div class="kicker">VISUAL RECORDS</div><h2>Screenshots</h2></div><button class="primary" data-upload-kind="screenshot">＋ Upload screenshots</button></div><div id="screenshotList" class="file-grid"></div></section>
+        <section class="view" id="view-evidence"><div class="section-heading compact"><div><div class="kicker">ORIGINAL ARTIFACTS</div><h2>Evidence library</h2></div><button class="primary" data-upload-kind="evidence">＋ Upload evidence</button></div><p class="muted">Keep original files unchanged. The workspace calculates a SHA-256 hash when supported so you can verify file integrity.</p><div id="evidenceList" class="record-list"></div></section>
+        <section class="view" id="view-links"><div class="section-heading compact"><div><div class="kicker">REFERENCE MATERIAL</div><h2>References & links</h2></div><button class="primary" id="newLink">＋ Add link</button></div><div id="linkList" class="record-list"></div></section>
+        <section class="view" id="view-notes">
+          <div class="notes-header"><div><div class="kicker">CYBERMAP INTELLIGENCE</div><h2>Knowledge Base</h2><p class="muted">Technical notes, CTF journals, vulnerability intelligence and connected knowledge.</p></div><button class="primary" id="newNote">＋ Create note</button></div>
+          <div class="notes-toolbar"><input id="notesSearch" placeholder="Search notes, commands, CVEs, techniques…"><select id="notesTypeFilter"><option value="">All content</option><option value="note">Notes</option><option value="ctf">CTF journal</option><option value="command">Command library</option><option value="cve">CVE records</option><option value="mitre">MITRE ATT&CK</option><option value="owasp">OWASP</option><option value="ioc">IOC records</option><option value="investigation">Investigations</option><option value="lab">Lab journal</option></select><button id="notesExportMarkdown">Export Markdown</button><button id="openNotesSync">Cloud sync</button></div>
+          <div class="notes-tabs" role="tablist"><button class="active" data-notes-tab="home">Overview</button><button data-notes-tab="all">All notes</button><button data-notes-tab="collections">Collections</button><button data-notes-tab="graph">Knowledge graph</button><button data-notes-tab="commands">Commands</button><button data-notes-tab="intel">Cyber intelligence</button><button data-notes-tab="journal">CTF & lab journal</button></div>
+          <div class="notes-panel active" id="notes-panel-home"><div id="notesStats" class="notes-stats"></div><div class="notes-home-grid"><div class="notes-card"><div class="notes-card-head"><h3>Collections</h3><button id="newNoteFolder">＋ Folder</button></div><div id="notesFolderList" class="notes-folder-grid"></div></div><div class="notes-card"><div class="notes-card-head"><h3>Recently updated</h3><button data-notes-tab="all">View all</button></div><div id="notesRecent" class="notes-list"></div></div></div></div>
+          <div class="notes-panel" id="notes-panel-all"><div id="notesList" class="notes-list"></div></div>
+          <div class="notes-panel" id="notes-panel-collections"><div class="notes-card"><div class="notes-card-head"><h3>Manage collections</h3><button id="newNoteFolder2">＋ New collection</button></div><div id="notesCollections" class="notes-folder-grid"></div></div></div>
+          <div class="notes-panel" id="notes-panel-graph"><div class="notes-card"><div class="notes-card-head"><div><h3>Knowledge graph</h3><p class="muted">Connections are inferred from [[internal links]], shared tags and categories.</p></div><button id="refreshGraph">↻ Refresh</button></div><div id="notesGraph" class="notes-graph"></div><div id="graphLegend" class="muted small">Select a node to open its note. Drag nodes to rearrange the graph.</div></div></div>
+          <div class="notes-panel" id="notes-panel-commands"><div class="notes-card"><div class="notes-card-head"><h3>Command library</h3><button data-create-type="command" class="primary">＋ Add command</button></div><div id="notesCommands" class="notes-list"></div></div></div>
+          <div class="notes-panel" id="notes-panel-intel"><div class="notes-module-grid"><article class="notes-card"><h3>Vulnerability intelligence</h3><p class="muted">CVE records, CVSS, affected products and remediation.</p><button data-create-type="cve">＋ Add CVE</button><div id="notesCves" class="notes-list"></div></article><article class="notes-card"><h3>MITRE ATT&CK</h3><p class="muted">Technique references, detection ideas and mitigations.</p><button data-create-type="mitre">＋ Add technique note</button><div id="notesMitre" class="notes-list"></div></article><article class="notes-card"><h3>OWASP</h3><p class="muted">Application security categories and defensive guidance.</p><button data-create-type="owasp">＋ Add OWASP note</button><div id="notesOwasp" class="notes-list"></div></article><article class="notes-card"><h3>IOC library</h3><p class="muted">Document indicators, source, context and confidence.</p><button data-create-type="ioc">＋ Add IOC</button><div id="notesIoc" class="notes-list"></div></article><article class="notes-card"><h3>Investigations</h3><p class="muted">Incident observations, timeline and evidence references.</p><button data-create-type="investigation">＋ New investigation</button><div id="notesInvestigations" class="notes-list"></div></article></div></div>
+          <div class="notes-panel" id="notes-panel-journal"><div class="notes-module-grid"><article class="notes-card"><h3>CTF journal</h3><p class="muted">Document authorized challenge work, observations and lessons.</p><button data-create-type="ctf" class="primary">＋ New CTF entry</button><div id="notesCtf" class="notes-list"></div></article><article class="notes-card"><h3>Lab journal</h3><p class="muted">Record lab setup, experiments, outcomes and defensive learning.</p><button data-create-type="lab">＋ New lab entry</button><div id="notesLab" class="notes-list"></div></article></div></div>
+          <div id="noteList" hidden></div>
+        </section>
+        <section class="view" id="view-reports"><div class="section-heading compact"><div><div class="kicker">DELIVERABLES</div><h2>Reports</h2></div><div class="record-actions"><button class="primary" id="newReport">＋ Add report</button><button data-upload-kind="report">Upload report file</button></div></div><div id="reportList" class="record-list"></div><div class="section-heading compact"><div><h2>Report files</h2></div></div><div id="reportFileList" class="record-list"></div></section>
+      </div>
+    </div>
+  </main>
+  <dialog id="recordDialog" class="workspace-dialog"><form id="recordForm" method="dialog"><div class="dialog-head"><div><div class="kicker" id="dialogKicker">WORKSPACE</div><h2 id="dialogTitle">New record</h2></div><button type="button" class="icon-button" id="closeDialog" aria-label="Close">✕</button></div><div id="dialogFields" class="form-grid"></div><div class="dialog-actions"><button type="button" id="cancelDialog">Cancel</button><button class="primary" type="submit">Save record</button></div></form></dialog>
+  <dialog id="detailDialog" class="workspace-dialog wide-dialog"><div id="detailContent"></div><div class="dialog-actions"><button id="closeDetail">Close</button></div></dialog>
+  <dialog id="noteEditorDialog" class="note-editor-dialog"><form id="noteEditorForm"><div class="note-editor-top"><div><div class="kicker">CYBERMAP KNOWLEDGE BASE</div><h2 id="noteEditorHeading">Create note</h2><span id="noteSaveState" class="muted small">Local-first · Autosave</span></div><button type="button" id="closeNoteEditor" class="icon-button">✕</button></div><div class="note-meta-grid"><label>Title<input id="noteTitle" required placeholder="e.g. Understanding TLS handshake"></label><label>Type<select id="noteType"><option value="note">Technical note</option><option value="ctf">CTF journal</option><option value="lab">Lab journal</option><option value="command">Command</option><option value="cve">CVE record</option><option value="mitre">MITRE ATT&CK</option><option value="owasp">OWASP</option><option value="ioc">IOC record</option><option value="investigation">Investigation</option></select></label><label>Category<input id="noteCategory" placeholder="Networking, Linux, Blue Team…"></label><label>Tags<input id="noteTags" placeholder="TLS, HTTPS, Cryptography"></label><label>Collection<select id="noteFolder"><option value="">Unfiled</option></select></label><label>Related assessment<select id="noteAssessment"><option value="">Not linked</option></select></label></div><div class="note-editor-layout"><section class="note-edit-column"><div class="note-editor-toolbar"><button type="button" data-md="**|**">Bold</button><button type="button" data-md="## |">Heading</button><button type="button" data-md="- |">List</button><button type="button" data-md="`|`">Code</button><button type="button" data-md="[|](url)">Link</button><button type="button" id="insertInternalLink">[[ Link note ]]</button><button type="button" id="attachNoteFiles">＋ Attach</button><input id="noteAttachmentsInput" type="file" multiple hidden></div><div id="codeMirrorMount"><textarea id="noteContent" spellcheck="false" placeholder="# Start writing in Markdown…
+
+Use [[Another note]] to link notes.
+
+```bash
+ip addr show
+```"></textarea></div></section><section class="note-preview-column"><div class="note-preview-heading">LIVE PREVIEW</div><article id="notePreview" class="markdown-preview"></article></section></div><div class="note-editor-bottom"><span id="noteWordCount" class="muted small">0 words</span><div><button type="button" id="noteVersionHistory">Version history</button><button type="button" id="exportCurrentNote">Export .md</button><button type="submit" class="primary">Save note</button></div></div></form></dialog>
+  <dialog id="noteFolderDialog" class="workspace-dialog"><form id="noteFolderForm"><h2>New collection</h2><label>Collection name<input id="noteFolderName" required></label><div class="dialog-actions"><button type="button" id="cancelNoteFolder">Cancel</button><button class="primary">Create</button></div></form></dialog>
+  <dialog id="noteHistoryDialog" class="workspace-dialog"><h2>Version history</h2><div id="noteHistoryList"></div><div class="dialog-actions"><button type="button" id="closeNoteHistory">Close</button></div></dialog>
+  <dialog id="noteSyncDialog" class="workspace-dialog"><form id="noteSyncForm"><h2>Optional cloud synchronization</h2><p class="muted">Connect an HTTPS endpoint implementing the CyberMap Notes Sync API. Your token is kept in memory only.</p><label>Sync API URL<input id="noteSyncUrl" type="url" placeholder="https://your-domain.example/api/notes/sync" required></label><label>Bearer token (optional)<input id="noteSyncToken" type="password" autocomplete="off" placeholder="Token is not saved"></label><p class="small muted">The endpoint must support GET and PUT with JSON: { schemaVersion: 1, notes: [], folders: [] }. Notes are merged by ID and latest updatedAt. File attachments remain local.</p><div class="dialog-actions"><button type="button" id="cancelNotesSync">Cancel</button><button class="primary" type="submit">Sync now</button></div><p id="noteSyncStatus" class="muted small"></p></form></dialog>
+  <input id="globalFileInput" type="file" multiple hidden>
+  <footer class="container">Cybersecurity Workspace · Local-first workspace · Use only for systems you own or are authorized to assess.</footer>
+</body></html>

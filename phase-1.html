@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Phase 1 | Cybersecurity Roadmap</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="phase.js" defer></script>
+</head>
+<body data-phase="1">
+  <div class="topbar">
+    <div class="container topbar-inner">
+      <div class="logo">AFFAN<span> / CYBER ROADMAP</span></div>
+      <nav class="nav">
+        <a href="index.html">Dashboard</a>
+        <a href="phase-1.html">Phase 1</a>
+        <a href="phase-2.html">Phase 2</a>
+        <a href="phase-3.html">Phase 3</a>
+        <a href="workspace.html">Workspace</a>
+      </nav>
+    </div>
+  </div>
+
+  <main class="container">
+    <header class="hero">
+      <div class="kicker" id="phaseLabel">PHASE 01 · DAYS 01–10</div>
+      <h1 id="phaseTitle">Cybersecurity Foundations</h1>
+      <p id="phaseSubtitle"></p>
+
+      <div class="hero-grid">
+        <div class="panel">
+          <div class="kicker">YOUR PHASE PROGRESS</div>
+          <div class="stat" id="progressPercent">0%</div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+          <p class="muted">Complete the daily checklists to update your progress automatically.</p>
+        </div>
+
+        <div class="panel">
+          <div class="kicker">COMPLETION SUMMARY</div>
+          <h2 id="completedDays">0 / 10 days</h2>
+          <p class="muted">Days fully completed</p>
+          <h2 id="completedTasks">0 / 0</h2>
+          <p class="muted">Individual tasks completed</p>
+        </div>
+      </div>
+
+      <div class="note">
+        <strong>Phase 1 goal:</strong> Build a reliable foundation. Focus on understanding concepts, using tools correctly, and recording evidence. Do not rush through labs just to increase completion numbers.
+      </div>
+    </header>
+
+    <div class="section-heading">
+      <div>
+        <div class="kicker">YOUR DAILY PLAN</div>
+        <h2>Days 01–10</h2>
+      </div>
+      <button id="resetButton">Reset phase progress</button>
+    </div>
+
+    <div id="days"></div>
+
+    <div class="panel">
+      <h2>Phase 1 completion criteria</h2>
+      <ul class="muted">
+        <li>You understand HTTP, web security, and API security fundamentals.</li>
+        <li>You can explain basic Linux and Windows security concepts.</li>
+        <li>You have documented your lab topology and authorized assets.</li>
+        <li>You have investigated at least one Wazuh alert.</li>
+        <li>You have produced one tested improvement or documented review of a project.</li>
+        <li>You have prepared your initial internship resume drafts.</li>
+      </ul>
+      <a href="phase-2.html">Continue to Phase 2 →</a>
+    </div>
+  </main>
+
+  <footer class="container">
+    Cybersecurity Internship Roadmap · Phase 1 · Progress saved in this browser.
+  </footer>
+</body>
+</html>
+

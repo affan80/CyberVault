@@ -1,0 +1,215 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cybersecurity Internship Roadmap</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="topbar">
+    <div class="container topbar-inner">
+      <div class="logo">AFFAN<span> / CYBER ROADMAP</span></div>
+      <nav class="nav">
+        <a href="index.html">Dashboard</a>
+        <a href="phase-1.html">Phase 1</a>
+        <a href="phase-2.html">Phase 2</a>
+        <a href="phase-3.html">Phase 3</a>
+        <a href="workspace.html">Workspace</a>
+      </nav>
+    </div>
+  </div>
+
+  <main class="container">
+    <header class="hero">
+      <div class="kicker">30-DAY CYBERSECURITY INTERNSHIP PLAN</div>
+      <h1>Build skills.<br>Prove your skills.</h1>
+      <p>
+        A practical learning roadmap focused on Application Security,
+        VAPT, Red Team fundamentals, security engineering, and internship preparation.
+      </p>
+
+      <div class="hero-grid">
+        <div class="panel">
+          <div class="kicker">OVERALL COMPLETION</div>
+          <div class="stat" id="overallPercent">0%</div>
+          <div class="progress-track">
+            <div class="progress-fill" id="overallBar"></div>
+          </div>
+          <p class="muted" id="overallTasks">0 tasks completed</p>
+        </div>
+
+        <div class="panel">
+          <div class="kicker">YOUR TARGET</div>
+          <div class="stat">30 Days</div>
+          <p class="muted">
+            3 phases · 30 daily learning sessions · Practical deliverables · Internship applications
+          </p>
+        </div>
+      </div>
+    </header>
+
+    <div class="section-heading">
+      <div>
+        <div class="kicker">ROADMAP OVERVIEW</div>
+        <h2>Your three phases</h2>
+      </div>
+    </div>
+
+    <div class="content-grid">
+      <section class="panel">
+        <div class="kicker">PHASE 01 · DAYS 01–10</div>
+        <h2>Foundations</h2>
+        <p class="muted">
+          Web security, APIs, networking, Linux, Windows, Wazuh, and project auditing.
+        </p>
+        <div class="progress-track"><div class="progress-fill" id="bar1"></div></div>
+        <p class="muted" id="text1">0 / 10 days completed</p>
+        <a href="phase-1.html">Explore Phase 1 →</a>
+      </section>
+
+      <section class="panel">
+        <div class="kicker">PHASE 02 · DAYS 11–20</div>
+        <h2>Practical Security Engineering</h2>
+        <p class="muted">
+          Web and API assessments, security pipelines, reporting, Windows, AD, and detection.
+        </p>
+        <div class="progress-track"><div class="progress-fill" id="bar2"></div></div>
+        <p class="muted" id="text2">0 / 10 days completed</p>
+        <a href="phase-2.html">Explore Phase 2 →</a>
+      </section>
+
+      <section class="panel">
+        <div class="kicker">PHASE 03 · DAYS 21–30</div>
+        <h2>Career Launch</h2>
+        <p class="muted">
+          Capstone assessments, technical reports, portfolio, interview preparation, and applications.
+        </p>
+        <div class="progress-track"><div class="progress-fill" id="bar3"></div></div>
+        <p class="muted" id="text3">0 / 10 days completed</p>
+        <a href="phase-3.html">Explore Phase 3 →</a>
+      </section>
+    </div>
+
+    <section class="panel workspace-promo" style="margin-top:24px">
+      <div class="kicker">YOUR SECURITY WORKBENCH</div>
+      <h2>Cybersecurity Workspace</h2>
+      <p class="muted">Create security assessments, track findings, upload screenshots and evidence, save reference links, and organize notes and reports in one place.</p>
+      <a href="workspace.html">Open Cybersecurity Workspace →</a>
+    </section>
+
+    <div class="section-heading">
+      <div>
+        <div class="kicker">PROFESSIONAL RULES</div>
+        <h2>How to use this roadmap</h2>
+      </div>
+    </div>
+
+    <div class="do-dont">
+      <section class="do-box">
+        <h3>✓ Do these things</h3>
+        <ul>
+          <li>Understand the topic before attempting the practical lab.</li>
+          <li>Save notes, screenshots, and sanitized evidence.</li>
+          <li>Test only your own systems or explicitly authorized targets.</li>
+          <li>Write a report for important findings.</li>
+          <li>Retest fixes and document the results.</li>
+          <li>Be honest about your project and skill level.</li>
+        </ul>
+      </section>
+
+      <section class="dont-box">
+        <h3>✕ Avoid these things</h3>
+        <ul>
+          <li>Do not scan or test random public systems.</li>
+          <li>Do not copy solutions without understanding them.</li>
+          <li>Do not treat automated scanner output as confirmed vulnerabilities.</li>
+          <li>Do not publish credentials or private evidence.</li>
+          <li>Do not claim planned features are implemented.</li>
+          <li>Do not prioritize speed over understanding.</li>
+        </ul>
+      </section>
+    </div>
+
+    <div class="panel" style="margin-top:22px">
+      <h2>Final target</h2>
+      <p class="muted">
+        By the end of this roadmap, aim to have practical lab experience,
+        three security reports, documented project improvements, a portfolio,
+        two targeted resumes, and at least five tailored internship applications.
+        These are learning targets, not a guarantee of an internship.
+      </p>
+      <button id="resetAll">Reset all roadmap progress</button>
+    </div>
+  </main>
+
+  <footer class="container">
+    Cybersecurity Internship Roadmap · Progress is stored locally in your browser.
+  </footer>
+
+  <script>
+    const keys = [1, 2, 3].map(n => "cyber-roadmap-phase-" + n);
+
+    function getData(key) {
+      try {
+        return JSON.parse(localStorage.getItem(key) || "{}");
+      } catch {
+        return {};
+      }
+    }
+
+    function updateDashboard() {
+      let totalTasks = 0;
+      let completedTasks = 0;
+
+      keys.forEach((key, index) => {
+        const data = getData(key);
+        const count = Object.values(data).filter(Boolean).length;
+
+        // There are 10 days per phase. Daily task totals are
+        // calculated from the checklists on the phase pages.
+        // This dashboard's phase progress uses completed-day
+        // counts stored separately by the phase pages.
+        const dayCount = data.__completedDays || 0;
+        const percent = dayCount * 10;
+
+        document.getElementById("bar" + (index + 1)).style.width =
+          percent + "%";
+
+        document.getElementById("text" + (index + 1)).textContent =
+          dayCount + " / 10 days completed";
+
+        completedTasks += count;
+        totalTasks += count;
+      });
+
+      const totalDays = keys.reduce((sum, key) => {
+        return sum + (getData(key).__completedDays || 0);
+      }, 0);
+
+      const percent = Math.round(totalDays / 30 * 100);
+
+      document.getElementById("overallPercent").textContent =
+        percent + "%";
+
+      document.getElementById("overallBar").style.width =
+        percent + "%";
+
+      document.getElementById("overallTasks").textContent =
+        totalDays + " / 30 days fully completed";
+    }
+
+    document.getElementById("resetAll").addEventListener("click", () => {
+      if (confirm("Delete all progress from all three phases?")) {
+        keys.forEach(key => localStorage.removeItem(key));
+        updateDashboard();
+      }
+    });
+
+    updateDashboard();
+    window.addEventListener("storage", updateDashboard);
+  </script>
+</body>
+</html>
+
