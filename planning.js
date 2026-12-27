@@ -239,23 +239,41 @@
     $('milestoneEmpty').hidden=milestones.length>0;
     $('milestoneList').innerHTML=milestones.map(m=>{
       const tasks=m.tasks||[],done=tasks.filter(t=>t.done).length;
-      return '<article class="milestone-card"><div class="milestone-head"><div><h4>'+esc(m.title)+'</h4><p>'+esc(m.description||'')+'</p><small>'+done+'/'+tasks.length+' tasks complete</small></div><button class="small-button" data-delete-milestone="'+esc(m.id)+'">Remove</button></div><div class="milestone-tasks">'+tasks.map(t=>'<label class="roadmap-task '+(t.done?'is-done':'')+'"><input type="checkbox" data-roadmap-task-toggle="'+esc(m.id)+'|'+esc(t.id)+'" '+(t.done?'checked':'')+'><span>'+esc(t.title)+'</span>'+priorityPill(t.priority)+(t.dueDate?'<small>'+esc(prettyDate(t.dueDate))+'</small>':'')+'<button type="button" data-delete-roadmap-task="'+esc(m.id)+'|'+esc(t.id)+'" aria-label="Delete task">×</button></label>').join('')+'</div><button class="text-button add-milestone-task" data-add-roadmap-task="'+esc(m.id)+'">＋ Add task to milestone</button></article>';
+      return '<article class="milestone-card"><div class="milestone-head"><div><h4>'+esc(m.title)+'</h4><p>'+esc(m.description||'')+'</p><small>'+done+'/'+tasks.length+' tasks complete</small></div><div><button class="small-button" data-edit-milestone="'+esc(m.id)+'">Edit</button> <button class="small-button" data-delete-milestone="'+esc(m.id)+'">Remove</button></div></div><div class="milestone-tasks">'+tasks.map(t=>'<label class="roadmap-task '+(t.done?'is-done':'')+'"><input type="checkbox" data-roadmap-task-toggle="'+esc(m.id)+'|'+esc(t.id)+'" '+(t.done?'checked':'')+'><span>'+esc(t.title)+'</span>'+priorityPill(t.priority)+(t.dueDate?'<small>'+esc(prettyDate(t.dueDate))+'</small>':'')+'<button type="button" data-edit-roadmap-task="'+esc(m.id)+'|'+esc(t.id)+'">Edit</button><button type="button" data-delete-roadmap-task="'+esc(m.id)+'|'+esc(t.id)+'" aria-label="Delete task">×</button></label>').join('')+'</div><button class="text-button add-milestone-task" data-add-roadmap-task="'+esc(m.id)+'">＋ Add task to milestone</button></article>';
     }).join('');
   }
   $('editRoadmap').onclick=()=>{const r=roadmaps.find(x=>x.id===selectedRoadmapId);if(r)openRoadmapDialog(r);};
   $('deleteRoadmap').onclick=async()=>{const r=roadmaps.find(x=>x.id===selectedRoadmapId);if(!r||!confirm('Delete "'+r.title+'" and all its milestones and tasks?'))return;await deleteRecord(r.id);selectedRoadmapId=null;await refreshRoadmaps();};
-  $('addMilestone').onclick=()=>{$('milestoneForm').reset();$('milestoneDialogTitle').textContent='Add milestone';$('milestoneDialog').showModal();};
+  function openMilestoneDialog(milestone=null) {
+    editingMilestoneId=milestone?.id||null;
+    $('milestoneForm').reset();
+    $('milestoneDialogTitle').textContent=milestone?'Edit milestone':'Add milestone';
+    $('milestoneForm').elements.title.value=milestone?.title||'';
+    $('milestoneForm').elements.description.value=milestone?.description||'';
+    $('milestoneDialog').showModal();
+  }
+  $('addMilestone').onclick=()=>openMilestoneDialog();
   $('milestoneForm').addEventListener('submit',async event=>{
     event.preventDefault();const roadmap=roadmaps.find(r=>r.id===selectedRoadmapId);if(!roadmap)return;
     const data=Object.fromEntries(new FormData(event.currentTarget).entries());
-    roadmap.milestones=roadmap.milestones||[];roadmap.milestones.push({id:uid(),title:data.title.trim(),description:data.description.trim(),tasks:[]});roadmap.updatedAt=new Date().toISOString();
+    roadmap.milestones=roadmap.milestones||[];
+    const existing=roadmap.milestones.find(m=>m.id===editingMilestoneId);
+    if(existing){existing.title=data.title.trim();existing.description=data.description.trim();}
+    else roadmap.milestones.push({id:uid(),title:data.title.trim(),description:data.description.trim(),tasks:[]});
+    roadmap.updatedAt=new Date().toISOString();
     await saveRecord(roadmap);$('milestoneDialog').close();await refreshRoadmaps();
   });
   let activeMilestoneId=null;
+  let editingMilestoneId=null;
+  let editingRoadmapTaskId=null;
   $('milestoneList').addEventListener('click',async event=>{
     const add=event.target.closest('[data-add-roadmap-task]'),remove=event.target.closest('[data-delete-milestone]'),deleteTask=event.target.closest('[data-delete-roadmap-task]');
     const roadmap=roadmaps.find(r=>r.id===selectedRoadmapId);if(!roadmap)return;
-    if(add){activeMilestoneId=add.dataset.addRoadmapTask;$('roadmapTaskForm').reset();$('roadmapTaskDialog').showModal();}
+    const editMilestone=event.target.closest('[data-edit-milestone]');
+    const editTask=event.target.closest('[data-edit-roadmap-task]');
+    if(add){activeMilestoneId=add.dataset.addRoadmapTask;openRoadmapTaskDialog(activeMilestoneId);}
+    if(editMilestone){const milestone=roadmap.milestones.find(m=>m.id===editMilestone.dataset.editMilestone);if(milestone)openMilestoneDialog(milestone);}
+    if(editTask){const [milestoneId,taskId]=editTask.dataset.editRoadmapTask.split('|');const milestone=roadmap.milestones.find(m=>m.id===milestoneId),task=milestone?.tasks.find(t=>t.id===taskId);if(task)openRoadmapTaskDialog(milestoneId,task);}
     if(remove){if(!confirm('Remove this milestone and its tasks?'))return;roadmap.milestones=roadmap.milestones.filter(m=>m.id!==remove.dataset.deleteMilestone);roadmap.updatedAt=new Date().toISOString();await saveRecord(roadmap);await refreshRoadmaps();}
     if(deleteTask){const [milestoneId,taskId]=deleteTask.dataset.deleteRoadmapTask.split('|');const milestone=roadmap.milestones.find(m=>m.id===milestoneId);if(milestone){milestone.tasks=milestone.tasks.filter(t=>t.id!==taskId);roadmap.updatedAt=new Date().toISOString();await saveRecord(roadmap);await refreshRoadmaps();}}
   });
@@ -264,10 +282,22 @@
     const [milestoneId,taskId]=raw.split('|'),roadmap=roadmaps.find(r=>r.id===selectedRoadmapId),milestone=roadmap?.milestones.find(m=>m.id===milestoneId),task=milestone?.tasks.find(t=>t.id===taskId);
     if(task){task.done=event.target.checked;roadmap.updatedAt=new Date().toISOString();await saveRecord(roadmap);await refreshRoadmaps();}
   });
+  function openRoadmapTaskDialog(milestoneId,task=null) {
+    activeMilestoneId=milestoneId;
+    editingRoadmapTaskId=task?.id||null;
+    $('roadmapTaskForm').reset();
+    $('roadmapTaskForm').elements.title.value=task?.title||'';
+    $('roadmapTaskForm').elements.priority.value=task?.priority||'Medium';
+    $('roadmapTaskForm').elements.dueDate.value=task?.dueDate||'';
+    $('roadmapTaskDialog').querySelector('h2').textContent=task?'Edit milestone task':'Add milestone task';
+    $('roadmapTaskDialog').showModal();
+  }
   $('roadmapTaskForm').addEventListener('submit',async event=>{
     event.preventDefault();const roadmap=roadmaps.find(r=>r.id===selectedRoadmapId),milestone=roadmap?.milestones.find(m=>m.id===activeMilestoneId);if(!milestone)return;
     const data=Object.fromEntries(new FormData(event.currentTarget).entries());milestone.tasks=milestone.tasks||[];
-    milestone.tasks.push({id:uid(),title:data.title.trim(),priority:data.priority,dueDate:data.dueDate,done:false});
+    const existing=milestone.tasks.find(t=>t.id===editingRoadmapTaskId);
+    if(existing){existing.title=data.title.trim();existing.priority=data.priority;existing.dueDate=data.dueDate;}
+    else milestone.tasks.push({id:uid(),title:data.title.trim(),priority:data.priority,dueDate:data.dueDate,done:false});
     roadmap.updatedAt=new Date().toISOString();await saveRecord(roadmap);$('roadmapTaskDialog').close();await refreshRoadmaps();
   });
   document.querySelectorAll('[data-close-dialog]').forEach(button=>button.addEventListener('click',()=>$(button.dataset.closeDialog).close()));
