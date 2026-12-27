@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080c14">
+  <title>Planning | CyberVault</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="planning.js" defer></script>
+</head>
+<body class="workspace-page planning-page">
+  <div class="topbar"><div class="container topbar-inner">
+    <a class="logo" href="index.html">CyberVault</a>
+    <nav class="nav">
+      <a href="index.html">Dashboard</a><a href="phase-1.html">Phase 1</a><a href="phase-2.html">Phase 2</a><a href="phase-3.html">Phase 3</a><a href="workspace.html">Workspace</a><a class="active" href="planning.html">Planning</a><a href="notes.html">Notes</a>
+    </nav>
+  </div></div>
+
+  <main class="container workspace-main planning-main">
+    <header class="workspace-hero planning-hero">
+      <div><div class="kicker">CYBERVAULT / PERSONAL PRODUCTIVITY</div><h1>Planning</h1><p class="muted">Plan tomorrow with intention and build roadmaps for the bigger goals.</p></div>
+      <div class="planning-date-chip"><span class="muted">TODAY</span><strong id="todayLabel">—</strong></div>
+    </header>
+
+    <section class="planning-stats" aria-label="Planning summary">
+      <article class="panel"><span class="muted">Tasks for selected day</span><strong id="statDayTasks">0</strong><small id="statDayDone">0 completed</small></article>
+      <article class="panel"><span class="muted">Active roadmaps</span><strong id="statRoadmaps">0</strong><small>Custom learning paths</small></article>
+      <article class="panel"><span class="muted">Roadmap tasks</span><strong id="statRoadmapTasks">0%</strong><small>Overall completion</small></article>
+      <article class="panel"><span class="muted">Upcoming deadlines</span><strong id="statDeadlines">0</strong><small>Within the next 14 days</small></article>
+    </section>
+
+    <div class="planning-tabs" role="tablist" aria-label="Planning sections">
+      <button class="planning-tab active" type="button" data-planning-tab="daily" role="tab" aria-selected="true">▦ Daily Planner</button>
+      <button class="planning-tab" type="button" data-planning-tab="roadmaps" role="tab" aria-selected="false">⌁ Custom Roadmaps</button>
+    </div>
+
+    <section class="planning-panel active" id="planning-daily" aria-labelledby="daily-heading">
+      <div class="planning-section-head">
+        <div><div class="kicker">MAKE TOMORROW COUNT</div><h2 id="daily-heading">Daily Planner</h2><p class="muted">Plan ahead, give each task a time, and review what you completed.</p></div>
+        <button class="primary" id="addDailyTask">＋ Add task</button>
+      </div>
+      <div class="daily-layout">
+        <section class="panel daily-main-panel">
+          <div class="daily-date-row">
+            <div><label for="plannerDate">Plan date</label><input id="plannerDate" type="date"></div>
+            <button id="carryTasks" type="button">Carry unfinished from previous day</button>
+          </div>
+          <label class="planning-field-label" for="dailyFocus">Main focus for this day</label>
+          <input id="dailyFocus" class="planning-wide-input" maxlength="180" placeholder="What is the one important thing you want to achieve?">
+          <div class="planning-list-head"><div><h3>Today's tasks</h3><span class="muted small" id="dailyTaskCount">No tasks yet</span></div><span class="muted small" id="dailyProgressText">0% complete</span></div>
+          <div class="progress-track"><div class="progress-fill" id="dailyProgressBar"></div></div>
+          <div id="dailyTaskList" class="daily-task-list"></div>
+          <div class="daily-empty" id="dailyEmpty"><strong>Your day is still open.</strong><span>Add your first task or plan a focus for the day.</span></div>
+        </section>
+        <aside class="panel daily-review-panel">
+          <div class="kicker">END-OF-DAY REVIEW</div><h3>Reflect and reset</h3>
+          <p class="muted small">A short review helps you decide what to keep, change or carry forward.</p>
+          <label for="dailyReflection">What went well? What needs attention?</label>
+          <textarea id="dailyReflection" rows="7" maxlength="2000" placeholder="Write a quick reflection..."></textarea>
+          <p class="muted small" id="dailySaveStatus" aria-live="polite">Changes save automatically in this browser.</p>
+        </aside>
+      </div>
+    </section>
+
+    <section class="planning-panel" id="planning-roadmaps" aria-labelledby="roadmaps-heading">
+      <div class="planning-section-head">
+        <div><div class="kicker">LONG-TERM PROGRESS</div><h2 id="roadmaps-heading">Custom Roadmaps</h2><p class="muted">Create your own learning paths, break them into milestones, and track progress.</p></div>
+        <button class="primary" id="createRoadmap">＋ Create roadmap</button>
+      </div>
+      <div class="roadmap-toolbar">
+        <label class="planning-search"><span>⌕</span><input id="roadmapSearch" type="search" placeholder="Search your roadmaps..." aria-label="Search roadmaps"></label>
+        <select id="roadmapStatusFilter" aria-label="Filter roadmaps"><option value="">All statuses</option><option value="Active">Active</option><option value="Planned">Planned</option><option value="Paused">Paused</option><option value="Completed">Completed</option></select>
+        <select id="roadmapSort" aria-label="Sort roadmaps"><option value="updated">Recently updated</option><option value="deadline">Target date</option><option value="progress">Progress</option><option value="priority">Priority</option><option value="name">Name</option></select>
+        <div class="view-switch" role="group" aria-label="Roadmap display"><button type="button" class="active" data-roadmap-view="cards" aria-pressed="true">▦ Cards</button><button type="button" data-roadmap-view="table" aria-pressed="false">☷ Table</button></div>
+      </div>
+      <div id="roadmapCards" class="roadmap-card-grid"></div>
+      <div id="roadmapTableWrap" class="roadmap-table-wrap" hidden>
+        <table class="roadmap-table">
+          <thead><tr><th>Roadmap</th><th>Tasks</th><th>Progress</th><th>Priority</th><th>Status</th><th>Target date</th><th><span class="sr-only">Actions</span></th></tr></thead>
+          <tbody id="roadmapTableBody"></tbody>
+        </table>
+      </div>
+      <div class="daily-empty roadmap-empty" id="roadmapEmpty"><strong>No custom roadmaps yet.</strong><span>Create a roadmap for a skill, project or career goal.</span><button class="primary" id="createFirstRoadmap">＋ Create your first roadmap</button></div>
+      <section class="panel roadmap-detail" id="roadmapDetail" hidden>
+        <div class="roadmap-detail-head"><div><button class="text-button" id="backToRoadmaps">← All roadmaps</button><div class="kicker" id="detailRoadmapKicker">ROADMAP</div><h3 id="detailRoadmapTitle"></h3><p class="muted" id="detailRoadmapDescription"></p></div><div class="roadmap-detail-actions"><button id="editRoadmap">Edit</button><button class="danger-button" id="deleteRoadmap">Delete</button></div></div>
+        <div class="roadmap-detail-meta" id="detailRoadmapMeta"></div>
+        <div class="planning-list-head"><div><h3>Milestones</h3><span class="muted small">Break the goal into manageable steps.</span></div><button class="primary" id="addMilestone">＋ Add milestone</button></div>
+        <div id="milestoneList" class="milestone-list"></div>
+        <div class="daily-empty" id="milestoneEmpty"><strong>No milestones added.</strong><span>Add the first milestone to start breaking down this roadmap.</span></div>
+      </section>
+    </section>
+    <p class="planning-storage-note">Planning data is stored locally in this browser using CyberVault's existing workspace database. Export a workspace backup regularly to keep a copy.</p>
+  </main>
+
+  <dialog id="taskDialog" class="workspace-dialog planning-dialog">
+    <form id="taskForm"><div class="kicker">DAILY PLANNER</div><h2 id="taskDialogTitle">Add task</h2>
+      <label>Task title<input name="title" required maxlength="180" placeholder="e.g. Review Linux permissions"></label>
+      <div class="planning-form-grid"><label>Date<input name="date" type="date" required></label><label>Priority<select name="priority"><option>Medium</option><option>High</option><option>Low</option></select></label><label>Start time<input name="start" type="time"></label><label>End time<input name="end" type="time"></label></div>
+      <label>Notes (optional)<textarea name="notes" rows="3" maxlength="1000" placeholder="What does this task involve?"></textarea></label>
+      <div class="dialog-actions"><button type="button" data-close-dialog="taskDialog">Cancel</button><button class="primary" type="submit">Save task</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="roadmapDialog" class="workspace-dialog planning-dialog">
+    <form id="roadmapForm"><div class="kicker">CUSTOM ROADMAP</div><h2 id="roadmapDialogTitle">Create roadmap</h2>
+      <label>Roadmap name<input name="title" required maxlength="120" placeholder="e.g. SOC Analyst Skills"></label>
+      <label>Description<textarea name="description" rows="3" maxlength="600" placeholder="What do you want to achieve?"></textarea></label>
+      <div class="planning-form-grid"><label>Priority<select name="priority"><option>Medium</option><option>High</option><option>Low</option></select></label><label>Status<select name="status"><option>Planned</option><option>Active</option><option>Paused</option><option>Completed</option></select></label><label>Target date<input name="targetDate" type="date"></label></div>
+      <div class="dialog-actions"><button type="button" data-close-dialog="roadmapDialog">Cancel</button><button class="primary" type="submit">Save roadmap</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="milestoneDialog" class="workspace-dialog planning-dialog">
+    <form id="milestoneForm"><div class="kicker">ROADMAP MILESTONE</div><h2 id="milestoneDialogTitle">Add milestone</h2>
+      <label>Milestone name<input name="title" required maxlength="140" placeholder="e.g. Linux fundamentals"></label>
+      <label>Description<textarea name="description" rows="2" maxlength="500" placeholder="What will this milestone cover?"></textarea></label>
+      <div class="dialog-actions"><button type="button" data-close-dialog="milestoneDialog">Cancel</button><button class="primary" type="submit">Save milestone</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="roadmapTaskDialog" class="workspace-dialog planning-dialog">
+    <form id="roadmapTaskForm"><div class="kicker">ROADMAP TASK</div><h2>Add milestone task</h2>
+      <label>Task title<input name="title" required maxlength="180" placeholder="e.g. Complete Linux permissions lab"></label>
+      <div class="planning-form-grid"><label>Priority<select name="priority"><option>Medium</option><option>High</option><option>Low</option></select></label><label>Due date<input name="dueDate" type="date"></label></div>
+      <div class="dialog-actions"><button type="button" data-close-dialog="roadmapTaskDialog">Cancel</button><button class="primary" type="submit">Save task</button></div>
+    </form>
+  </dialog>
+  <footer class="container">CyberVault Planning · Local-first · Your plans and roadmaps stay in this browser.</footer>
+</body>
+</html>

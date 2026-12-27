@@ -6,6 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Cybersecurity Internship Roadmap</title>
   <link rel="stylesheet" href="style.css">
+  <script src="planning-dashboard.js" defer></script>
 </head>
 <body>
   <div class="topbar">
@@ -17,7 +18,7 @@
         <a href="phase-2.html">Phase 2</a>
         <a href="phase-3.html">Phase 3</a>
         <a href="workspace.html">Workspace</a>
-      <a href="notes.html">Notes</a></nav>
+      <a href="planning.html">Planning</a><a href="notes.html">Notes</a></nav>
     </div>
   </div>
 
@@ -91,6 +92,23 @@
         <a href="phase-3.html">Explore Phase 3 →</a>
       </section>
     </div>
+
+    <section class="panel workspace-promo planning-dashboard-promo" style="margin-top:16px">
+      <div class="kicker">PLAN YOUR NEXT STEP</div>
+      <h2>Daily Planner & Custom Roadmaps</h2>
+      <p class="muted">Plan tomorrow, track daily tasks, and build your own learning roadmaps with milestones and progress tracking.</p>
+      <a href="planning.html">Open Planning →</a>
+    </section>
+
+<section class="panel planning-dashboard-summary" style="margin-top:16px">
+      <div class="kicker">YOUR PLAN AT A GLANCE</div>
+      <div class="planning-dashboard-summary-head"><div><h2>Planning overview</h2><p class="muted">A quick look at your daily plan and long-term goals.</p></div><a href="planning.html">Open Planning →</a></div>
+      <div class="planning-dashboard-stats">
+        <article><span>Today's tasks</span><strong id="dashboardTodayTasks">—</strong><small id="dashboardTodayDone">Loading plan…</small></article>
+        <article><span>Active roadmaps</span><strong id="dashboardActiveRoadmaps">—</strong><small>Custom learning paths</small></article>
+        <article><span>Upcoming deadlines</span><strong id="dashboardUpcomingDeadlines">—</strong><small>Within 14 days</small></article>
+      </div>
+    </section>
 
     <section class="panel workspace-promo" style="margin-top:24px">
       <div class="kicker">YOUR SECURITY WORKBENCH</div>
