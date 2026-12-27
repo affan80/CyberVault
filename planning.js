@@ -40,7 +40,8 @@
     return '<span class="pill ' + cls + '">' + esc(status || 'Planned') + '</span>';
   }
   function priorityPill(priority) {
-    return '<span class="priority-pill priority-' + String(priority || 'Medium').toLowerCase() + '">' + esc(priority || 'Medium') + '</span>';
+    const safePriority = ['High','Medium','Low'].includes(priority) ? priority : 'Medium';
+    return '<span class="priority-pill priority-' + safePriority.toLowerCase() + '">' + safePriority + '</span>';
   }
   function progressOf(roadmap) {
     const tasks = (roadmap.milestones || []).flatMap(m => m.tasks || []);
