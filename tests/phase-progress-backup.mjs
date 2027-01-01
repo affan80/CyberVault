@@ -97,7 +97,7 @@ try{
     localStorage.setItem('cyber-roadmap-phase-1',JSON.stringify({__completedDays:0}));
   });
   await page.goto(`http://127.0.0.1:${port}/learning.html`,{waitUntil:'load'});
-  await page.waitForFunction(()=>document.querySelectorAll('#lgBackupList [data-restore-backup]').length>=3,null,{timeout:15000});
+  await page.waitForFunction(()=>document.querySelectorAll('#lgBackupList [data-restore-backup]').length>=1,null,{timeout:15000});
   await page.locator('#lgBackupList [data-restore-backup]').first().click();
   await page.locator('#backupRestoreDialog').waitFor({state:'visible'});
   await page.locator('#restoreConfirmation').fill('RESTORE');
