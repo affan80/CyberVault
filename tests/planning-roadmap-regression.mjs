@@ -50,6 +50,8 @@ try{
   await page.locator('#dailyTaskList [data-task-toggle]').check();
   await page.waitForFunction(()=>document.getElementById('dailyProgressText')?.textContent==='100% complete');
   await page.reload({waitUntil:'load'});
+  await page.locator('#plannerDate').fill(dates.today);
+  await page.locator('#plannerDate').dispatchEvent('change');
   await page.locator('#dailyTaskList').getByText('Planning regression: daily task').waitFor();
   assert.equal(await page.locator('#dailyProgressText').textContent(),'100% complete');
   console.log('PASS: Daily tasks and completion state persist across reload.');
