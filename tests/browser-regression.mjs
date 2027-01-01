@@ -238,16 +238,16 @@ try {
   // Removing a skill must keep historical learning sessions while cleaning
   // every reference to the deleted skill in the same transaction.
   await page.locator('#deleteSkill').click();
-  await page.waitForFunction(async()=>{
+  await page.waitForFunction(async(id)=>{
     const db=await CyberVaultDB.open();
     const skills=await CyberVaultDB.getAll(db,'learningSkills');
     const assessments=await CyberVaultDB.getAll(db,'learningAssessments');
     const logs=await CyberVaultDB.getAll(db,'learningLogs');
     const log=logs.find(item=>item.title==='Browser test: Linux permissions session');
-    return !skills.some(item=>item.id==='${skillId}') &&
-      !assessments.some(item=>item.skillId==='${skillId}') &&
-      !!log && !(log.skillIds||[]).includes('${skillId}') && log.primarySkillId===null;
-  },null,{timeout:10000});
+    return !skills.some(item=>item.id===id) &&
+      !assessments.some(item=>item.skillId===id) &&
+      !!log && !(log.skillIds||[]).includes(id) && log.primarySkillId===null;
+  },skillId,{timeout:10000});
   const cleanedLog=await page.evaluate(async()=>{
     const db=await CyberVaultDB.open();
     const logs=await CyberVaultDB.getAll(db,'learningLogs');
