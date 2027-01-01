@@ -44,6 +44,7 @@ try {
   const page = await context.newPage();
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
+  page.on('dialog', async dialog => { console.log('BROWSER DIALOG:', dialog.message()); await dialog.dismiss(); });
 
   // The existing migration page seeds a real v2 IndexedDB database, upgrades it,
   // and checks that legacy records and a Blob survive.
@@ -110,6 +111,130 @@ try {
   assert(integrity.deleteWorked, 'Learning log test record must be deleted cleanly');
   assert.equal(pageErrors.length, 0, pageErrors.join('; '));
   console.log('PASS: IndexedDB v3 store inventory and Learning log write/read/delete integrity.');
+  // Exercise the actual Learning & Growth forms and their linked records.
+  await page.goto(`http://127.0.0.1:${port}/learning.html`, { waitUntil: 'load' });
+  await page.waitForFunction(() => !!window.CyberVaultDB && !document.getElementById('lgLoadError')?.hidden, null, { timeout: 1000 }).catch(() => {});
+  await page.waitForTimeout(300);
+
+  await page.locator('#addGoal').click();
+  await page.locator('#goalTitle').fill('Browser test: build SOC foundations');
+  await page.locator('#goalDescription').fill('Regression-test goal creation.');
+  await page.locator('#goalStatus').selectOption('Active');
+  await page.locator('#goalForm button[type="submit"]').click();
+  await page.locator('#lgGoalList').getByText('Browser test: build SOC foundations').waitFor();
+  console.log('PASS: Learning goal can be created through the UI.');
+
+  await page.locator('#addTarget').click();
+  await page.locator('#targetTitle').fill('Browser test: complete a Linux lab');
+  await page.locator('#targetCategory').selectOption('Practical');
+  await page.locator('#targetGoal').selectOption('');
+  await page.locator('#targetForm button[type="submit"]').click();
+  await page.locator('#lgTargetList').getByText('Browser test: complete a Linux lab').waitFor();
+  const targetId = await page.evaluate(async () => {
+    const db = await CyberVaultDB.open();
+    return (await CyberVaultDB.getAll(db, 'learningTargets')).find(x => x.title === 'Browser test: complete a Linux lab')?.id;
+  });
+  assert(targetId, 'Standalone target must be persisted.');
+  const targetCard = page.locator('#lgTargetList').locator('[data-show-target]').first();
+  await targetCard.click();
+  await page.locator('#addMilestone').click();
+  await page.locator('#milestoneTitle').fill('Browser test: finish first lab');
+  await page.locator('#milestoneForm button[type="submit"]').click();
+  await page.locator('#lgMilestoneList').getByText('Browser test: finish first lab').waitFor();
+  await page.locator('#lgMilestoneList [data-toggle-milestone]').check();
+  console.log('PASS: Standalone target and milestone can be created and milestone completion toggled.');
+
+  await page.locator('#addSkill').click();
+  await page.locator('#skillName').fill('Browser test: Linux administration');
+  await page.locator('#skillCategory').selectOption('Systems');
+  await page.locator('#baselineKnowledge').selectOption('2');
+  await page.locator('#baselinePractical').selectOption('1');
+  await page.locator('#baselineConfidence').selectOption('3');
+  await page.locator('#skillForm button[type="submit"]').click();
+  await page.locator('#lgSkillList').getByText('Browser test: Linux administration').waitFor();
+  const skillId = await page.evaluate(async () => {
+    const db = await CyberVaultDB.open();
+    return (await CyberVaultDB.getAll(db, 'learningSkills')).find(x => x.name === 'Browser test: Linux administration')?.id;
+  });
+  assert(skillId, 'Skill profile must be persisted.');
+
+  await page.locator('#lgSkillList [data-open-skill]').click();
+  await page.locator('#lgSkillDetail').waitFor({ state: 'visible' });
+  await page.waitForTimeout(100);
+  assert(await page.locator('#lgLoadError').isHidden(), 'Opening a skill profile must not raise a load error.');
+  const skillProfileState = await page.evaluate(() => ({ detailHidden: document.getElementById('lgSkillDetail').hidden, skillCards: document.querySelectorAll('#lgSkillList [data-open-skill]').length }));
+  assert(!skillProfileState.detailHidden && skillProfileState.skillCards > 0, 'Opening a skill must reveal its profile.');
+  await page.locator('#addAssessment').click();
+  await page.locator('#assessmentDialog').waitFor({ state: 'visible' });
+  await page.locator('#assessmentTitle').fill('Browser test: Linux baseline assessment');
+  await page.locator('#assessmentType').selectOption('self');
+  await page.locator('#selfKnowledge').selectOption('4');
+  await page.locator('#selfPractical').selectOption('3');
+  await page.locator('#selfConfidence').selectOption('2');
+  await page.locator('#assessmentForm button[type="submit"]').click();
+  await page.locator('#lgAssessmentHistory').getByText('Browser test: Linux baseline assessment').waitFor();
+  console.log('PASS: Skill baseline and independent self-assessment can be saved.');
+
+  await page.locator('#addLearningLog').click();
+  await page.locator('#learningLogMode').selectOption('detailed');
+  await page.locator('#learningLogTitle').fill('Browser test: Linux permissions session');
+  await page.locator('#learningLogDuration').fill('17');
+  await page.locator('#learningLogSummary').fill('Practised file permissions in a local lab.');
+  await page.locator('#learningLogConcepts').fill('chmod, chown, permission bits');
+  await page.locator('#learningLogSkills').selectOption(skillId);
+  await page.locator('#learningLogPrimarySkill').selectOption(skillId);
+  await page.locator('#learningLogForm button[type="submit"]').click();
+  await page.locator('#lgLogList').getByText('Browser test: Linux permissions session').waitFor();
+  assert((await page.locator('#lgLogMinutes').textContent()).includes('17'), 'Learning log duration should count once.');
+  await page.locator('#lgReportPeriod').selectOption('daily');
+  await page.locator('#generateReport').click();
+  await page.locator('#lgReportContent').getByText('Browser test: Linux permissions session').waitFor().catch(() => {});
+  assert((await page.locator('#lgReportContent').textContent()).includes('17m'), 'Daily report should include the 17-minute learning session.');
+  console.log('PASS: Detailed learning log and daily report reflect the saved session and duration.');
+
+  await page.locator('#addReminder').click();
+  await page.locator('#reminderTitle').fill('Browser test: review Linux notes');
+  const today = await page.evaluate(() => {
+    const d = new Date();
+    return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-');
+  });
+  await page.locator('#reminderDate').fill(today);
+  await page.locator('#reminderTime').fill('21:30');
+  await page.locator('#reminderForm button[type="submit"]').click();
+  await page.locator('#lgReminderList').getByText('Browser test: review Linux notes').waitFor();
+
+  const savedData = await page.evaluate(async () => {
+    const db = await CyberVaultDB.open();
+    const [goals, targets, milestones, skills, assessments, logs, reminders, reports] = await Promise.all([
+      'learningGoals', 'learningTargets', 'learningMilestones', 'learningSkills',
+      'learningAssessments', 'learningLogs', 'learningReminders', 'learningReports'
+    ].map(store => CyberVaultDB.getAll(db, store)));
+    const goal = goals.find(x => x.title === 'Browser test: build SOC foundations');
+    const target = targets.find(x => x.title === 'Browser test: complete a Linux lab');
+    const milestone = milestones.find(x => x.title === 'Browser test: finish first lab');
+    const skill = skills.find(x => x.name === 'Browser test: Linux administration');
+    const assessment = assessments.find(x => x.title === 'Browser test: Linux baseline assessment');
+    const log = logs.find(x => x.title === 'Browser test: Linux permissions session');
+    const reminder = reminders.find(x => x.title === 'Browser test: review Linux notes');
+    const report = reports.find(x => x.type === 'daily' && x.summary?.topics?.includes('Browser test: Linux permissions session'));
+    return {
+      goal: !!goal && goal.status === 'Active',
+      targetIsStandalone: !!target && !target.goalId && target.category === 'Practical',
+      milestoneCompleted: !!milestone && milestone.status === 'Completed' && milestone.targetId === target?.id,
+      assessmentDimensions: !!assessment && assessment.dimensions?.knowledge === 4 &&
+        assessment.dimensions?.practicalAbility === 3 && assessment.dimensions?.confidence === 2,
+      logLinksSkill: !!log && log.durationMinutes === 17 && log.primarySkillId === skill?.id &&
+        log.skillIds?.includes(skill.id),
+      reminder: !!reminder && reminder.status === 'Open',
+      report: !!report && report.summary.minutes === 17
+    };
+  });
+  for (const [check, passed] of Object.entries(savedData)) {
+    assert(passed, `Learning UI data-integrity check failed: ${check}`);
+  }
+  assert.equal(pageErrors.length, 0, pageErrors.join('; '));
+  console.log('PASS: Goals, standalone target, milestone, skill, assessment, learning log, reminder and report are linked and persisted correctly.');
+
   console.log('Browser regression checks passed.');
   await context.close();
 } finally {
