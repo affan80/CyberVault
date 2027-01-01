@@ -132,8 +132,14 @@ try{
   const firstDayCount=await firstDay.count();
   assert(firstDayCount>0,'Phase 1 must expose first-day checklist items.');
   for(let i=0;i<firstDayCount;i++)await firstDay.nth(i).check();
+  await page.waitForFunction(()=>JSON.parse(localStorage.getItem('cyber-roadmap-phase-1')||'{}').__completedDays===1,null,{timeout:10000});
   const completedDays=await page.evaluate(()=>JSON.parse(localStorage.getItem('cyber-roadmap-phase-1')||'{}').__completedDays);
   assert.equal(completedDays,1,'Completing every task on one day must persist one completed day.');
+  await page.waitForFunction(async()=>{
+    const db=await CyberVaultDB.open();
+    const row=await CyberVaultDB.get(db,'records','cyber-roadmap-phase-1');
+    return row?.progress?.__completedDays===1;
+  },null,{timeout:10000});
   await page.reload({waitUntil:'load'});
   assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('cyber-roadmap-phase-1')||'{}').__completedDays),1);
   await page.goto(`http://127.0.0.1:${port}/index.html`,{waitUntil:'load'});

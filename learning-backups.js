@@ -33,8 +33,22 @@ async function prune(type){
  const db=await DB.open(),rows=(await DB.getAll(db,'learningBackups')).filter(x=>x.type===type&&validate(x)).sort((a,b)=>(b.createdAt||'').localeCompare(a.createdAt||''));
  for(const old of rows.slice(RETENTION[type]))await DB.delete(db,'learningBackups',old.id);
 }
+async function syncPhaseProgress(db){
+ for(let phase=1;phase<=3;phase++){
+  const key='cyber-roadmap-phase-'+phase;
+  const existing=await DB.get(db,'records',key);
+  if(existing?.progress&&typeof existing.progress==='object')continue;
+  try{
+   const legacy=JSON.parse(localStorage.getItem(key)||'{}');
+   if(legacy&&typeof legacy==='object'&&Object.keys(legacy).length){
+    await DB.put(db,'records',{id:key,kind:'roadmap-phase-progress',phase,progress:legacy,updatedAt:new Date().toISOString()});
+   }
+  }catch(error){console.warn('Could not migrate legacy phase progress into backup storage.',error);}
+ }
+}
 async function runAutomatic(){
  const db=await DB.open();
+ await syncPhaseProgress(db);
  if(navigator.storage?.persist)navigator.storage.persist().catch(()=>false);
  const rows=await DB.getAll(db,'learningBackups');
  for(const period of periods()){

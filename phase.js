@@ -880,8 +880,48 @@ function getProgress() {
   }
 }
 
-function saveProgress(data) {
+async function saveProgress(data) {
   localStorage.setItem(storageKey, JSON.stringify(data));
+  if (window.CyberVaultDB) {
+    try {
+      const db = await window.CyberVaultDB.open();
+      await window.CyberVaultDB.put(db, "records", {
+        id: storageKey,
+        kind: "roadmap-phase-progress",
+        phase,
+        progress: data,
+        updatedAt: new Date().toISOString()
+      });
+    } catch (error) {
+      console.warn("Could not mirror phase progress to local backup storage.", error);
+    }
+  }
+}
+
+async function initializeProgress() {
+  try {
+    const db = await window.CyberVaultDB.open();
+    const stored = await window.CyberVaultDB.get(db, "records", storageKey);
+    if (stored && stored.progress && typeof stored.progress === "object") {
+      // Restored IndexedDB data is authoritative over a stale localStorage copy.
+      localStorage.setItem(storageKey, JSON.stringify(stored.progress));
+    } else {
+      // Preserve progress created by older CyberVault versions.
+      const legacy = getProgress();
+      if (Object.keys(legacy).length) {
+        await window.CyberVaultDB.put(db, "records", {
+          id: storageKey,
+          kind: "roadmap-phase-progress",
+          phase,
+          progress: legacy,
+          updatedAt: new Date().toISOString()
+        });
+      }
+    }
+  } catch (error) {
+    console.warn("Phase progress backup integration is unavailable; local progress remains usable.", error);
+  }
+  renderDays();
 }
 
 function escapeHTML(value) {
@@ -962,21 +1002,21 @@ function renderDays() {
   }).join("");
 
   root.querySelectorAll("input[type=checkbox]").forEach(input => {
-    input.addEventListener("change", () => {
+    input.addEventListener("change", async () => {
       const data = getProgress();
       data[input.dataset.key] = input.checked;
-      saveProgress(data);
-      updateProgress();
+      await saveProgress(data);
+      await updateProgress();
     });
   });
 
   updateProgress();
 }
 
-function updateProgress() {
+async function updateProgress() {
   const saved = getProgress();
   const totalTasks = config.days.reduce((sum, day) => sum + day.tasks.length, 0);
-  const completedTasks = Object.values(saved).filter(Boolean).length;
+  const completedTasks = Object.entries(saved).filter(([key, value]) => key !== "__completedDays" && Boolean(value)).length;
   const completedDays = config.days.filter((day, index) => {
     const dayNumber = (phase - 1) * 10 + index + 1;
     return day.tasks.every((_, taskIndex) => saved[`${dayNumber}-${taskIndex}`]);
@@ -984,7 +1024,7 @@ function updateProgress() {
 
   // Keep the dashboard's phase summary in sync with the checklist state.
   if (saved.__completedDays !== completedDays) {
-    saveProgress({...saved, __completedDays: completedDays});
+    await saveProgress({...saved, __completedDays: completedDays});
   }
 
   const percent = Math.round(completedTasks / totalTasks * 100);
@@ -998,6 +1038,7 @@ function updateProgress() {
 function resetPhase() {
   if (confirm("Are you sure you want to reset this phase's progress?")) {
     localStorage.removeItem(storageKey);
+    window.CyberVaultDB.open().then(db => window.CyberVaultDB.delete(db, "records", storageKey)).catch(error => console.warn("Could not clear the phase backup record.", error));
     renderDays();
   }
 }
@@ -1008,5 +1049,5 @@ document.getElementById("phaseLabel").textContent = `PHASE 0${phase} · DAYS ${(
 
 document.getElementById("resetButton").addEventListener("click", resetPhase);
 
-renderDays();
+initializeProgress();
 

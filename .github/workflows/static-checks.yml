@@ -35,3 +35,5 @@ jobs:
         run: node tests/notes-workspace-regression.mjs
       - name: Run Planning and Roadmap browser checks
         run: node tests/planning-roadmap-regression.mjs
+      - name: Run phase progress backup checks
+        run: node tests/phase-progress-backup.mjs
