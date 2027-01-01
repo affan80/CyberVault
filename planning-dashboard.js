@@ -12,7 +12,6 @@
         req.onsuccess=()=>resolve(req.result||[]);
         req.onerror=()=>reject(req.error);
       });
-      db.close();
       const today=localDate(new Date()),limit=localDate(shiftDate(new Date(),14));
       const day=rows.find(row=>row.kind==='planning-day'&&row.date===today);
       const tasks=Array.isArray(day?.tasks)?day.tasks:[];
