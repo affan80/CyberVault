@@ -157,6 +157,7 @@ try {
   });
   assert(skillId, 'Skill profile must be persisted.');
 
+  await page.locator('#lgSkillList [data-open-skill]').click();
   await page.locator('#addAssessment').click();
   await page.locator('#assessmentTitle').fill('Browser test: Linux baseline assessment');
   await page.locator('#assessmentType').selectOption('self');
