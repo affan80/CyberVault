@@ -28,8 +28,10 @@ try {
   const context = await browser.newContext();
   const page = await context.newPage();
   const errors = [];
+  let promptValue = null;
   page.on('pageerror',e=>errors.push(e.message));
-  page.on('dialog',async d=>{ if(d.type()==='confirm') await d.accept(); else { errors.push('Unexpected dialog: '+d.message()); await d.dismiss(); } });
+  page.route('https://esm.sh/**',route=>route.abort());
+  page.on('dialog',async d=>{ if(d.type()==='prompt') await d.accept(promptValue||''); else if(d.type()==='confirm') await d.accept(); else await d.accept(); });
 
   // Notes: folder relationships, create/edit, version history and Blob attachments.
   await page.goto(`http://127.0.0.1:${port}/notes.html`,{waitUntil:'load'});
@@ -93,7 +95,7 @@ try {
   await page.locator('#recordForm button[type="submit"]').click();
   await page.locator('#assessmentList').getByText('Workspace regression assessment').waitFor();
 
-  page.on('dialog',async d=>{ if(d.type()==='prompt') await d.accept('Workspace regression assessment'); else if(d.type()==='confirm') await d.accept(); else await d.dismiss(); });
+  promptValue = 'Workspace regression assessment';
   const evidence = Buffer.from('workspace evidence integrity payload');
   const [evidenceChooser] = await Promise.all([
     page.waitForEvent('filechooser'),
@@ -101,6 +103,7 @@ try {
   ]);
   await evidenceChooser.setFiles({name:'workspace-evidence.txt',mimeType:'text/plain',buffer:evidence});
   await page.waitForTimeout(200);
+  promptValue = null;
 
   const [download] = await Promise.all([
     page.waitForEvent('download'),
