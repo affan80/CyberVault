@@ -8,7 +8,7 @@ on:
 
 jobs:
   static-checks:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -23,3 +23,9 @@ jobs:
           done
       - name: Run integration checks
         run: node tests/static-checks.mjs
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-save --no-package-lock playwright@1.55.0
+          npx playwright install --with-deps chromium
+      - name: Run browser regression checks
+        run: node tests/browser-regression.mjs
