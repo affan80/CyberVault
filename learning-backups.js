@@ -6,11 +6,24 @@ const FORMAT='cybervault-local-backup-v1',STORES=DB.STORES.filter(name=>name!=='
 const RETENTION={daily:7,weekly:4,monthly:6};
 const localDate=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
 function periods(){const now=new Date(),day=localDate(now),monday=new Date(now.getFullYear(),now.getMonth(),now.getDate());monday.setDate(monday.getDate()-(monday.getDay()+6)%7);return [{type:'daily',key:'daily:'+day},{type:'weekly',key:'weekly:'+localDate(monday)},{type:'monthly',key:'monthly:'+day.slice(0,7)}];}
-function validate(backup){if(!backup||backup.format!==FORMAT||!backup.data||!backup.manifest)return false;return STORES.every(store=>Array.isArray(backup.data[store])&&backup.manifest[store]===backup.data[store].length&&backup.data[store].every(row=>row&&typeof row.id==='string'));}
+function validate(backup){
+ if(!backup||backup.format!==FORMAT||!backup.data||!backup.manifest||!['daily','weekly','monthly'].includes(backup.type)||!Number.isFinite(Date.parse(backup.createdAt)))return false;
+ const total=STORES.reduce((sum,store)=>{
+  const rows=backup.data[store],ids=new Set();
+  if(!Array.isArray(rows)||backup.manifest[store]!==rows.length)return NaN;
+  for(const row of rows){if(!row||typeof row.id!=='string'||ids.has(row.id))return NaN;ids.add(row.id);}
+  return sum+rows.length;
+ },0);
+ return Number.isFinite(total)&&backup.totalRecords===total&&Object.keys(backup.data).length===STORES.length;
+}
 async function allBackups(){const db=await DB.open();return DB.getAll(db,'learningBackups');}
 async function createSnapshot(type,key){
  const db=await DB.open(),data={},manifest={};
- for(const store of STORES){data[store]=await DB.getAll(db,store);manifest[store]=data[store].length;}
+ // Read every store in one readonly transaction so a snapshot represents one
+ // consistent database state instead of a mixture of different moments.
+ await DB.runTransaction(db,STORES,'readonly',tx=>{
+  for(const store of STORES){const request=tx.objectStore(store).getAll();request.onsuccess=()=>{data[store]=request.result;manifest[store]=request.result.length;};}
+ });
  const backup={id:key,format:FORMAT,type,periodKey:key,createdAt:new Date().toISOString(),data,manifest,totalRecords:Object.values(manifest).reduce((a,b)=>a+b,0)};
  if(!validate(backup))throw new Error('Snapshot validation failed. The previous backups were not changed.');
  await DB.put(db,'learningBackups',backup);
