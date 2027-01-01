@@ -98,6 +98,7 @@ try {
   await page.locator('#assessmentList').getByText('Workspace regression assessment').waitFor();
 
   promptValue = 'Workspace regression assessment';
+  await page.locator('.side-link[data-view="evidence"]').click();
   const evidence = Buffer.from('workspace evidence integrity payload');
   const [evidenceChooser] = await Promise.all([
     page.waitForEvent('filechooser'),
