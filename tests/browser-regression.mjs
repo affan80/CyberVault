@@ -44,6 +44,7 @@ try {
   const page = await context.newPage();
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
+  page.on('dialog', async dialog => { console.log('BROWSER DIALOG:', dialog.message()); await dialog.dismiss(); });
 
   // The existing migration page seeds a real v2 IndexedDB database, upgrades it,
   // and checks that legacy records and a Blob survive.
@@ -158,7 +159,11 @@ try {
   assert(skillId, 'Skill profile must be persisted.');
 
   await page.locator('#lgSkillList [data-open-skill]').click();
+  await page.locator('#lgSkillDetail').waitFor({ state: 'visible' });
+  const skillProfileState = await page.evaluate(() => ({ detailHidden: document.getElementById('lgSkillDetail').hidden, skillCards: document.querySelectorAll('#lgSkillList [data-open-skill]').length }));
+  assert(!skillProfileState.detailHidden && skillProfileState.skillCards > 0, 'Opening a skill must reveal its profile.');
   await page.locator('#addAssessment').click();
+  await page.locator('#assessmentDialog').waitFor({ state: 'visible' });
   await page.locator('#assessmentTitle').fill('Browser test: Linux baseline assessment');
   await page.locator('#assessmentType').selectOption('self');
   await page.locator('#selfKnowledge').selectOption('4');
