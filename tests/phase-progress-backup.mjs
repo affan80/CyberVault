@@ -80,7 +80,8 @@ try{
       legacyPhase2:phase2?.progress?.['11-0']
     };
   });
-  assert(snapshotState.total>=3,'Automatic daily, weekly and monthly snapshots should exist.');
+  console.log('SNAPSHOT DEBUG:',JSON.stringify(snapshotState));
+  assert(snapshotState.total>=3,'Automatic daily, weekly and monthly snapshots should exist: '+JSON.stringify(snapshotState));
   assert.equal(snapshotState.phase1,1,'Snapshot must contain the completed phase day.');
   assert.equal(snapshotState.phase1TaskCount,count,'Snapshot must include each checked task.');
   assert.equal(snapshotState.legacyPhase2,true,'Snapshot must include migrated legacy progress from other phases.');
