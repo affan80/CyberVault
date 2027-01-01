@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080c14">
+  <title>Learning &amp; Growth | CyberVault</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="db.js" defer></script>
+  <script src="learning-data.js" defer></script>
+  <script src="learning-goals.js" defer></script>
+</head>
+<body class="workspace-page learning-page">
+  <div class="topbar"><div class="container topbar-inner">
+    <a class="logo" href="index.html">CyberVault</a>
+    <nav class="nav">
+      <a href="index.html">Dashboard</a><a href="phase-1.html">Phase 1</a><a href="phase-2.html">Phase 2</a><a href="phase-3.html">Phase 3</a><a href="workspace.html">Workspace</a><a href="planning.html">Planning</a><a href="notes.html">Notes</a><a class="active" href="learning.html">Learning &amp; Growth</a>
+    </nav>
+  </div></div>
+  <main class="container workspace-main learning-main">
+    <header class="workspace-hero learning-hero">
+      <div><div class="kicker">CYBERVAULT / PERSONAL DEVELOPMENT</div><h1>Learning &amp; Growth</h1><p class="muted">Turn learning intentions into clear goals, measurable targets and practical milestones.</p></div>
+      <div class="learning-local-badge"><span></span> LOCAL-FIRST</div>
+    </header>
+    <p id="lgLoadError" class="note" hidden></p>
+    <section class="workspace-stats learning-stats" aria-label="Learning and growth summary">
+      <article class="panel"><span class="muted">Active goals</span><strong id="lgActiveGoals">0</strong><small>Long-term direction</small></article>
+      <article class="panel"><span class="muted">Open targets</span><strong id="lgOpenTargets">0</strong><small>Short-term outcomes</small></article>
+      <article class="panel"><span class="muted">Milestones complete</span><strong id="lgCompletedMilestones">0</strong><small>Demonstrated progress</small></article>
+      <article class="panel"><span class="muted">Overdue targets</span><strong id="lgOverdueTargets">0</strong><small>Need a review</small></article>
+    </section>
+    <div class="learning-toolbar">
+      <label class="learning-search"><span>⌕</span><input id="lgSearch" type="search" placeholder="Search goals and targets..." aria-label="Search goals and targets"></label>
+      <div><button id="addGoal" class="primary" type="button">＋ Create goal</button><button id="addTarget" type="button">＋ Create target</button></div>
+    </div>
+    <section class="learning-section">
+      <div class="section-heading"><div><div class="kicker">LONG-TERM DIRECTION</div><h2>Goals</h2><p class="muted">Goals describe the outcome you want to achieve over weeks or months.</p></div></div>
+      <div id="lgGoalList" class="lg-goal-grid"></div>
+      <div id="lgGoalEmpty" class="empty-state" hidden>No goals yet. Create a long-term goal to give your learning a clear direction.</div>
+    </section>
+    <section class="learning-section">
+      <div class="section-heading"><div><div class="kicker">ACTIONABLE OUTCOMES</div><h2>Targets</h2><p class="muted">Targets can belong to a goal or stand alone. Break them into milestones to track completion.</p></div></div>
+      <div id="lgTargetList" class="lg-target-list"></div>
+      <div id="lgTargetEmpty" class="empty-state" hidden>No targets yet. Add a weekly, monthly, practical or career target.</div>
+    </section>
+    <section class="panel lg-milestone-panel" id="lgMilestonePanel" hidden>
+      <div class="lg-milestone-head"><div><div class="kicker">TARGET BREAKDOWN</div><h2 id="lgMilestoneTargetTitle">Milestones</h2><p class="muted" id="lgMilestoneTargetMeta"></p></div><div><button class="primary" id="addMilestone" type="button">＋ Add milestone</button><button id="closeMilestones" type="button">Close</button></div></div>
+      <div id="lgMilestoneList" class="lg-milestone-list"></div>
+      <div id="lgMilestoneEmpty" class="empty-state" hidden>No milestones yet. Add the first small step for this target.</div>
+    </section>
+    <p class="learning-storage-note">Your goals and targets are stored locally in this browser. Include them in your CyberVault backups when backup integration is available.</p>
+  </main>
+
+  <dialog id="goalDialog" class="workspace-dialog lg-dialog">
+    <form id="goalForm"><div class="kicker">LONG-TERM DIRECTION</div><h2 id="goalDialogTitle">Create goal</h2>
+      <div class="field full"><label for="goalTitle">Goal title</label><input id="goalTitle" name="title" required maxlength="140" placeholder="e.g. Become a SOC Analyst"></div>
+      <div class="field full"><label for="goalDescription">Description</label><textarea id="goalDescription" name="description" rows="3" maxlength="1000" placeholder="What outcome are you working towards?"></textarea></div>
+      <div class="lg-form-grid"><div class="field"><label for="goalStart">Start date</label><input id="goalStart" name="startDate" type="date"></div><div class="field"><label for="goalDue">Target date</label><input id="goalDue" name="targetDate" type="date"></div><div class="field"><label for="goalPriority">Priority</label><select id="goalPriority" name="priority"><option>Medium</option><option>High</option><option>Low</option></select></div><div class="field"><label for="goalStatus">Status</label><select id="goalStatus" name="status"><option>Planned</option><option>Active</option><option>Paused</option><option>Completed</option></select></div></div>
+      <div class="field full"><label for="goalCriteria">Success criteria</label><textarea id="goalCriteria" name="successCriteria" rows="2" maxlength="1000" placeholder="How will you know this goal is achieved?"></textarea></div>
+      <div class="dialog-actions"><button type="button" data-close-learning-dialog="goalDialog">Cancel</button><button class="primary" type="submit">Save goal</button></div>
+    </form>
+  </dialog>
+  <dialog id="targetDialog" class="workspace-dialog lg-dialog">
+    <form id="targetForm"><div class="kicker">ACTIONABLE OUTCOME</div><h2 id="targetDialogTitle">Create target</h2>
+      <div class="field full"><label for="targetTitle">Target title</label><input id="targetTitle" name="title" required maxlength="140" placeholder="e.g. Complete 3 Linux administration labs"></div>
+      <div class="lg-form-grid"><div class="field"><label for="targetCategory">Category</label><select id="targetCategory" name="category"><option>Skill</option><option>Knowledge</option><option>Practical</option><option>Time</option><option>Project</option><option>Certification</option><option>Career</option><option>Habit</option></select></div><div class="field"><label for="targetGoal">Parent goal (optional)</label><select id="targetGoal" name="goalId"><option value="">No parent goal (standalone)</option></select></div><div class="field"><label for="targetPriority">Priority</label><select id="targetPriority" name="priority"><option>Medium</option><option>High</option><option>Low</option></select></div><div class="field"><label for="targetStatus">Status</label><select id="targetStatus" name="status"><option>Planned</option><option>Active</option><option>Paused</option><option>Completed</option></select></div><div class="field"><label for="targetDue">Target date</label><input id="targetDue" name="targetDate" type="date"></div><div class="field"><label for="targetLevel">Desired level (optional)</label><input id="targetLevel" name="targetLevel" maxlength="80" placeholder="e.g. Independent"></div></div>
+      <div class="field full"><label for="targetCriteria">Completion criteria</label><textarea id="targetCriteria" name="completionCriteria" rows="3" maxlength="1000" placeholder="What must be true before you mark this target complete?"></textarea></div>
+      <div class="dialog-actions"><button type="button" data-close-learning-dialog="targetDialog">Cancel</button><button class="primary" type="submit">Save target</button></div>
+    </form>
+  </dialog>
+  <dialog id="milestoneDialog" class="workspace-dialog lg-dialog">
+    <form id="milestoneForm"><div class="kicker">TARGET MILESTONE</div><h2 id="milestoneDialogTitle">Add milestone</h2>
+      <div class="field full"><label for="milestoneTitle">Milestone title</label><input id="milestoneTitle" name="title" required maxlength="140" placeholder="e.g. Finish the first hands-on lab"></div>
+      <div class="field full"><label for="milestoneDescription">Description</label><textarea id="milestoneDescription" name="description" rows="2" maxlength="600"></textarea></div>
+      <div class="lg-form-grid"><div class="field"><label for="milestoneDue">Due date</label><input id="milestoneDue" name="dueDate" type="date"></div><div class="field"><label for="milestoneStatus">Status</label><select id="milestoneStatus" name="status"><option>Planned</option><option>Active</option><option>Paused</option><option>Completed</option></select></div></div>
+      <div class="dialog-actions"><button type="button" data-close-learning-dialog="milestoneDialog">Cancel</button><button class="primary" type="submit">Save milestone</button></div>
+    </form>
+  </dialog>
+  <footer class="container">CyberVault Learning &amp; Growth · Local-first progress tracking.</footer>
+</body>
+</html>
