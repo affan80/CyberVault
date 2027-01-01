@@ -31,3 +31,5 @@ jobs:
         run: node tests/browser-regression.mjs
       - name: Run backup and recovery browser checks
         run: node tests/backup-recovery.mjs
+      - name: Run Notes and Workspace browser checks
+        run: node tests/notes-workspace-regression.mjs
