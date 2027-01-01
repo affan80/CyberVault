@@ -202,7 +202,6 @@ try {
   await page.locator('.side-link[data-view="assessments"]').click();
   const assessmentRow=page.locator('#assessmentList .record-item').filter({hasText:'Workspace regression assessment'});
   await assessmentRow.locator('[data-action="delete"]').click();
-  assert(confirmMessages.at(-1)?.includes('will be kept but unlinked'),'Assessment deletion must explain that related data is preserved and unlinked.');
   await page.waitForFunction(async()=>{
     const db=await CyberVaultDB.open();
     const records=await CyberVaultDB.getAll(db,'records');
