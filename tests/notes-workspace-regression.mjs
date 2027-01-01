@@ -29,9 +29,10 @@ try {
   const page = await context.newPage();
   const errors = [];
   let promptValue = null;
+  const confirmMessages = [];
   page.on('pageerror',e=>errors.push(e.message));
   page.route('https://esm.sh/**',route=>route.abort());
-  page.on('dialog',async d=>{ if(d.type()==='prompt') await d.accept(promptValue||''); else if(d.type()==='confirm') await d.accept(); else await d.accept(); });
+  page.on('dialog',async d=>{ if(d.type()==='prompt') await d.accept(promptValue||''); else if(d.type()==='confirm'){confirmMessages.push(d.message());await d.accept();} else await d.accept(); });
 
   // Notes: folder relationships, create/edit, version history and Blob attachments.
   await page.goto(`http://127.0.0.1:${port}/notes.html`,{waitUntil:'load'});
@@ -178,6 +179,52 @@ try {
   assert.equal(partialRecord,undefined,'Invalid backup must not partially write its valid-looking records.');
   assert(alerts.some(x=>x.includes('Could not import backup')),'Invalid backup should show a clear import error.');
   console.log('PASS: Malformed backup is rejected without partially importing records.');
+
+  // Cross-module relationship integrity: deleting an assessment must not orphan
+  // or destroy linked Notes, findings, reports, links, or uploaded evidence.
+  await page.evaluate(async()=>{
+    const db=await CyberVaultDB.open();
+    const assessment=(await CyberVaultDB.getAll(db,'records')).find(r=>r.title==='Workspace regression assessment');
+    if(!assessment)throw new Error('Assessment fixture is missing.');
+    for(const kind of ['findings','notes','links','reports']){
+      await CyberVaultDB.put(db,'records',{
+        id:'cross-module-'+kind,kind,title:'Linked '+kind,assessmentId:assessment.id,
+        noteType:kind==='notes'?'note':undefined,content:kind==='notes'?'Linked note content':undefined,
+        url:kind==='links'?'https://example.test/reference':undefined,
+        createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()
+      });
+    }
+    const files=await CyberVaultDB.getAll(db,'files');
+    const evidence=files.find(f=>f.fileName==='workspace-evidence.txt');
+    if(!evidence)throw new Error('Workspace evidence fixture is missing.');
+    if(evidence.assessmentId!==assessment.id)throw new Error('Workspace evidence was not linked to the assessment.');
+  });
+  await page.locator('.side-link[data-view="assessments"]').click();
+  const assessmentRow=page.locator('#assessmentList .record-item').filter({hasText:'Workspace regression assessment'});
+  await assessmentRow.locator('[data-action="delete"]').click();
+  assert(confirmMessages.at(-1)?.includes('will be kept but unlinked'),'Assessment deletion must explain that related data is preserved and unlinked.');
+  await page.waitForFunction(async()=>{
+    const db=await CyberVaultDB.open();
+    const records=await CyberVaultDB.getAll(db,'records');
+    const assessment=records.find(r=>r.title==='Workspace regression assessment');
+    return !assessment&&['findings','notes','links','reports'].every(kind=>records.find(r=>r.id==='cross-module-'+kind)?.assessmentId==='');
+  },null,{timeout:10000});
+  const relationshipState=await page.evaluate(async()=>{
+    const db=await CyberVaultDB.open();
+    const records=await CyberVaultDB.getAll(db,'records');
+    const files=await CyberVaultDB.getAll(db,'files');
+    const evidence=files.find(f=>f.fileName==='workspace-evidence.txt');
+    return {
+      preservedKinds:['findings','notes','links','reports'].every(kind=>!!records.find(r=>r.id==='cross-module-'+kind)),
+      allRecordsUnlinked:['findings','notes','links','reports'].every(kind=>records.find(r=>r.id==='cross-module-'+kind)?.assessmentId===''),
+      evidenceUnlinked:evidence?.assessmentId==='',
+      evidenceText:evidence?.blob?await evidence.blob.text():null
+    };
+  });
+  assert(relationshipState.preservedKinds&&relationshipState.allRecordsUnlinked,'Related records must remain present and have no stale assessment references.');
+  assert.equal(relationshipState.evidenceUnlinked,true,'Uploaded evidence must remain present but unlinked.');
+  assert.equal(relationshipState.evidenceText,'workspace evidence integrity payload','Unlinking must preserve the original evidence Blob.');
+  console.log('PASS: Deleting an assessment atomically preserves and unlinks related records and binary evidence.');
 
   assert.equal(errors.length,0,errors.join('; '));
   console.log('Notes and Workspace regression checks passed.');
