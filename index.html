@@ -181,47 +181,51 @@
       }
     }
 
-    function updateDashboard() {
-      let totalTasks = 0;
-      let completedTasks = 0;
+    async function updateDashboard() {
+      // IndexedDB is the backup source of truth. Refresh the localStorage
+      // compatibility cache before calculating the visible dashboard.
+      try {
+        const db = await window.CyberVaultDB.open();
+        for (const key of keys) {
+          const stored = await window.CyberVaultDB.get(db, "records", key);
+          if (stored && stored.progress && typeof stored.progress === "object") {
+            localStorage.setItem(key, JSON.stringify(stored.progress));
+          } else {
+            const legacy = getData(key);
+            if (Object.keys(legacy).length) {
+              await window.CyberVaultDB.put(db, "records", {
+                id: key,
+                kind: "roadmap-phase-progress",
+                phase: Number(key.slice(-1)),
+                progress: legacy,
+                updatedAt: new Date().toISOString()
+              });
+            }
+          }
+        }
+      } catch (error) {
+        console.warn("Roadmap progress could not be synchronized from local backup storage.", error);
+      }
 
       keys.forEach((key, index) => {
         const data = getData(key);
-        const count = Object.values(data).filter(Boolean).length;
-
-        // There are 10 days per phase. Daily task totals are
-        // calculated from the checklists on the phase pages.
-        // This dashboard's phase progress uses completed-day
-        // counts stored separately by the phase pages.
         const dayCount = data.__completedDays || 0;
         const percent = dayCount * 10;
 
-        document.getElementById("bar" + (index + 1)).style.width =
-          percent + "%";
-
+        document.getElementById("bar" + (index + 1)).style.width = percent + "%";
         document.getElementById("text" + (index + 1)).textContent =
           dayCount + " / 10 days completed";
-
-        completedTasks += count;
-        totalTasks += count;
       });
 
       const totalDays = keys.reduce((sum, key) => {
         return sum + (getData(key).__completedDays || 0);
       }, 0);
-
       const percent = Math.round(totalDays / 30 * 100);
-
-      document.getElementById("overallPercent").textContent =
-        percent + "%";
-
-      document.getElementById("overallBar").style.width =
-        percent + "%";
-
+      document.getElementById("overallPercent").textContent = percent + "%";
+      document.getElementById("overallBar").style.width = percent + "%";
       document.getElementById("overallTasks").textContent =
         totalDays + " / 30 days fully completed";
     }
-
     document.getElementById("resetAll").addEventListener("click", () => {
       if (confirm("Delete all progress from all three phases?")) {
         keys.forEach(key => localStorage.removeItem(key));
@@ -229,7 +233,7 @@
       }
     });
 
-    updateDashboard();
+    window.addEventListener("DOMContentLoaded", updateDashboard);
     window.addEventListener("storage", updateDashboard);
   </script>
 </body>
