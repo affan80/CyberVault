@@ -91,7 +91,7 @@ try {
 
   // Workspace: seed records and binary files, export, then import into a clean profile.
   await page.goto(`http://127.0.0.1:${port}/workspace.html`,{waitUntil:'load'});
-  await page.locator('#newAssessment').click();
+  await page.locator('#quickAddAssessment').click();
   await page.locator('[name="title"]').fill('Workspace regression assessment');
   await page.locator('[name="target"]').fill('localhost test fixture');
   await page.locator('#recordForm button[type="submit"]').click();
