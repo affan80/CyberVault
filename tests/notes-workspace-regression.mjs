@@ -65,6 +65,8 @@ try {
   assert.equal(noteState.note?.content,'Original note content','Restoring a prior version must restore its content.');
   assert.equal(noteState.folder?.name,'Regression folder','Note folder relationship must survive edits and restore.');
   assert(noteState.versions.length>=2,'Edits and restore must preserve version history.');
+  await page.locator('#closeNoteHistory').click();
+  await page.locator('#closeDetail').click();
   console.log('PASS: Notes create/edit, folder relationships, version history and restore.');
 
   // Attach a real Blob to the saved note and verify it is persisted unchanged.
@@ -126,11 +128,7 @@ try {
   importedPage.on('pageerror',e=>importedErrors.push(e.message));
   importedPage.on('dialog',async d=>{ if(d.type()==='confirm') await d.accept(); else { importedErrors.push(d.message()); await d.dismiss(); } });
   await importedPage.goto(`http://127.0.0.1:${port}/workspace.html`,{waitUntil:'load'});
-  const [importChooser] = await Promise.all([
-    importedPage.waitForEvent('filechooser'),
-    importedPage.locator('#importBackup').click()
-  ]);
-  await importChooser.setFiles({name:'workspace-backup.json',mimeType:'application/json',buffer:Buffer.from(backupText)});
+  await importedPage.locator('#importBackup').setInputFiles({name:'workspace-backup.json',mimeType:'application/json',buffer:Buffer.from(backupText)});
   await importedPage.waitForFunction(async()=>{
     const db=await CyberVaultDB.open();
     return (await CyberVaultDB.getAll(db,'records')).some(r=>r.title==='Workspace regression assessment');
@@ -169,11 +167,7 @@ try {
     files:[{id:'broken-file',fileName:'broken.bin',data:'%%%not-base64%%%'}],
     noteVersions:[],noteFolders:[],noteAttachments:[]
   };
-  const [badChooser] = await Promise.all([
-    invalidPage.waitForEvent('filechooser'),
-    invalidPage.locator('#importBackup').click()
-  ]);
-  await badChooser.setFiles({name:'malformed.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(malformed))});
+  await invalidPage.locator('#importBackup').setInputFiles({name:'malformed.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(malformed))});
   await invalidPage.waitForTimeout(200);
   const partialRecord = await invalidPage.evaluate(async()=>{
     const db=await CyberVaultDB.open();
