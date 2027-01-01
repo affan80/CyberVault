@@ -882,6 +882,43 @@ function getProgress() {
 
 function saveProgress(data) {
   localStorage.setItem(storageKey, JSON.stringify(data));
+  if (window.CyberVaultDB) {
+    window.CyberVaultDB.open()
+      .then(db => window.CyberVaultDB.put(db, "records", {
+        id: storageKey,
+        kind: "roadmap-phase-progress",
+        phase,
+        progress: data,
+        updatedAt: new Date().toISOString()
+      }))
+      .catch(error => console.warn("Could not mirror phase progress to local backup storage.", error));
+  }
+}
+
+async function initializeProgress() {
+  try {
+    const db = await window.CyberVaultDB.open();
+    const stored = await window.CyberVaultDB.get(db, "records", storageKey);
+    if (stored && stored.progress && typeof stored.progress === "object") {
+      // Restored IndexedDB data is authoritative over a stale localStorage copy.
+      localStorage.setItem(storageKey, JSON.stringify(stored.progress));
+    } else {
+      // Preserve progress created by older CyberVault versions.
+      const legacy = getProgress();
+      if (Object.keys(legacy).length) {
+        await window.CyberVaultDB.put(db, "records", {
+          id: storageKey,
+          kind: "roadmap-phase-progress",
+          phase,
+          progress: legacy,
+          updatedAt: new Date().toISOString()
+        });
+      }
+    }
+  } catch (error) {
+    console.warn("Phase progress backup integration is unavailable; local progress remains usable.", error);
+  }
+  renderDays();
 }
 
 function escapeHTML(value) {
@@ -998,6 +1035,7 @@ function updateProgress() {
 function resetPhase() {
   if (confirm("Are you sure you want to reset this phase's progress?")) {
     localStorage.removeItem(storageKey);
+    window.CyberVaultDB.open().then(db => window.CyberVaultDB.delete(db, "records", storageKey)).catch(error => console.warn("Could not clear the phase backup record.", error));
     renderDays();
   }
 }
@@ -1008,5 +1046,5 @@ document.getElementById("phaseLabel").textContent = `PHASE 0${phase} · DAYS ${(
 
 document.getElementById("resetButton").addEventListener("click", resetPhase);
 
-renderDays();
+initializeProgress();
 
