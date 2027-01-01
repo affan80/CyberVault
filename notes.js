@@ -1,10 +1,10 @@
 (() => {
   'use strict';
-  const DB='cybersecurity-workspace-db', VERSION=2, $=id=>document.getElementById(id);
+  const $=id=>document.getElementById(id);
   const uid=()=>crypto.randomUUID?crypto.randomUUID():`note-${Date.now()}-${Math.random().toString(16).slice(2)}`;
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   let db, notes=[], folders=[], assessments=[], current=null, editor=null, editorView=null, saveTimer=null, attached=[], cloudToken='', mermaidModule=null, activeCategory='', activeFavorite=false;
-  const openDB=()=>new Promise((resolve,reject)=>{const r=indexedDB.open(DB,VERSION);r.onupgradeneeded=()=>{const d=r.result;['records','files','noteVersions','noteFolders','noteAttachments','noteSettings'].forEach(s=>{if(!d.objectStoreNames.contains(s))d.createObjectStore(s,{keyPath:'id'});});};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});
+  const openDB=()=>window.CyberVaultDB.open();
   const req=(store,mode,fn)=>new Promise((resolve,reject)=>{const t=db.transaction(store,mode),r=fn(t.objectStore(store));r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});
   const all=s=>req(s,'readonly',o=>o.getAll()), get=(s,id)=>req(s,'readonly',o=>o.get(id)), put=(s,v)=>req(s,'readwrite',o=>o.put(v)), del=(s,id)=>req(s,'readwrite',o=>o.delete(id));
   const typeName=t=>({note:'Note',ctf:'CTF journal',lab:'Lab journal',command:'Command',cve:'CVE record',mitre:'MITRE ATT&CK',owasp:'OWASP',ioc:'IOC',investigation:'Investigation'}[t]||'Note');

@@ -1,17 +1,12 @@
 (() => {
   'use strict';
-  const DB_NAME = 'cybersecurity-workspace-db', DB_VERSION = 2;
   const $ = (id) => document.getElementById(id);
   const uid = () => (crypto.randomUUID ? crypto.randomUUID() : 'id-' + Date.now() + '-' + Math.random().toString(16).slice(2));
   let db, activeEdit = null, pendingKind = null, currentView = 'overview';
   const state = { assessments: [], findings: [], screenshots: [], evidence: [], links: [], notes: [], reports: [] };
   const esc = (s='') => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const dateLabel = (v) => v ? new Date(v).toLocaleDateString() : 'Not set';
-  const dbReady = () => new Promise((resolve,reject) => {
-    const req = indexedDB.open(DB_NAME, DB_VERSION);
-    req.onupgradeneeded = () => { const d=req.result; if(!d.objectStoreNames.contains('records')) d.createObjectStore('records',{keyPath:'id'}); if(!d.objectStoreNames.contains('files')) d.createObjectStore('files',{keyPath:'id'}); if(!d.objectStoreNames.contains('noteVersions')) d.createObjectStore('noteVersions',{keyPath:'id'}); if(!d.objectStoreNames.contains('noteFolders')) d.createObjectStore('noteFolders',{keyPath:'id'}); if(!d.objectStoreNames.contains('noteAttachments')) d.createObjectStore('noteAttachments',{keyPath:'id'}); if(!d.objectStoreNames.contains('noteSettings')) d.createObjectStore('noteSettings',{keyPath:'id'}); };
-    req.onsuccess=()=>resolve(req.result); req.onerror=()=>reject(req.error);
-  });
+  const dbReady = () => window.CyberVaultDB.open();
   const request = (store, mode, action) => new Promise((resolve,reject) => { const tx=db.transaction(store,mode); const req=action(tx.objectStore(store)); req.onsuccess=()=>resolve(req.result); req.onerror=()=>reject(req.error); });
   const all = async (store) => request(store,'readonly',s=>s.getAll());
   const put = async (store,value) => request(store,'readwrite',s=>s.put(value));
