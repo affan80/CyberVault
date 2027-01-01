@@ -44,7 +44,7 @@ try {
   const page = await context.newPage();
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
-  page.on('dialog', async dialog => { console.log('BROWSER DIALOG:', dialog.message()); await dialog.dismiss(); });
+  page.on('dialog', async dialog => { console.log('BROWSER DIALOG:', dialog.message()); if(dialog.type()==='confirm') await dialog.accept(); else await dialog.dismiss(); });
 
   // The existing migration page seeds a real v2 IndexedDB database, upgrades it,
   // and checks that legacy records and a Blob survive.
@@ -232,8 +232,31 @@ try {
   for (const [check, passed] of Object.entries(savedData)) {
     assert(passed, `Learning UI data-integrity check failed: ${check}`);
   }
-  assert.equal(pageErrors.length, 0, pageErrors.join('; '));
   console.log('PASS: Goals, standalone target, milestone, skill, assessment, learning log, reminder and report are linked and persisted correctly.');
+
+  // Removing a skill must keep historical learning sessions while cleaning
+  // every reference to the deleted skill in the same transaction.
+  await page.locator('#deleteSkill').click();
+  await page.waitForFunction(async(id)=>{
+    const db=await CyberVaultDB.open();
+    const skills=await CyberVaultDB.getAll(db,'learningSkills');
+    const assessments=await CyberVaultDB.getAll(db,'learningAssessments');
+    const logs=await CyberVaultDB.getAll(db,'learningLogs');
+    const log=logs.find(item=>item.title==='Browser test: Linux permissions session');
+    return !skills.some(item=>item.id===id) &&
+      !assessments.some(item=>item.skillId===id) &&
+      !!log && !(log.skillIds||[]).includes(id) && log.primarySkillId===null;
+  },skillId,{timeout:10000});
+  const cleanedLog=await page.evaluate(async()=>{
+    const db=await CyberVaultDB.open();
+    const logs=await CyberVaultDB.getAll(db,'learningLogs');
+    return logs.find(item=>item.title==='Browser test: Linux permissions session');
+  });
+  assert.equal(cleanedLog.durationMinutes,17,'Deleting a skill must preserve the learning session and its effort.');
+  assert.deepEqual(cleanedLog.skillIds,[],'Deleted skill IDs must be removed from the learning log.');
+  assert.equal(cleanedLog.primarySkillId,null,'The deleted primary skill must be cleared.');
+  console.log('PASS: Deleting a skill preserves learning logs and removes stale skill references.');
+  assert.equal(pageErrors.length, 0, pageErrors.join('; '));
 
   console.log('Browser regression checks passed.');
   await context.close();
