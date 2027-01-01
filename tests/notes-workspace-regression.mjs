@@ -107,6 +107,7 @@ try {
   await evidenceChooser.setFiles({name:'workspace-evidence.txt',mimeType:'text/plain',buffer:evidence});
   await page.waitForTimeout(200);
   promptValue = null;
+  await page.locator('.side-link[data-view="overview"]').click();
 
   const [download] = await Promise.all([
     page.waitForEvent('download'),
