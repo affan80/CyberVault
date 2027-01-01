@@ -880,18 +880,21 @@ function getProgress() {
   }
 }
 
-function saveProgress(data) {
+async function saveProgress(data) {
   localStorage.setItem(storageKey, JSON.stringify(data));
   if (window.CyberVaultDB) {
-    window.CyberVaultDB.open()
-      .then(db => window.CyberVaultDB.put(db, "records", {
+    try {
+      const db = await window.CyberVaultDB.open();
+      await window.CyberVaultDB.put(db, "records", {
         id: storageKey,
         kind: "roadmap-phase-progress",
         phase,
         progress: data,
         updatedAt: new Date().toISOString()
-      }))
-      .catch(error => console.warn("Could not mirror phase progress to local backup storage.", error));
+      });
+    } catch (error) {
+      console.warn("Could not mirror phase progress to local backup storage.", error);
+    }
   }
 }
 
@@ -1002,15 +1005,15 @@ function renderDays() {
     input.addEventListener("change", () => {
       const data = getProgress();
       data[input.dataset.key] = input.checked;
-      saveProgress(data);
-      updateProgress();
+      await saveProgress(data);
+      await updateProgress();
     });
   });
 
   updateProgress();
 }
 
-function updateProgress() {
+async function updateProgress() {
   const saved = getProgress();
   const totalTasks = config.days.reduce((sum, day) => sum + day.tasks.length, 0);
   const completedTasks = Object.values(saved).filter(Boolean).length;
@@ -1021,7 +1024,7 @@ function updateProgress() {
 
   // Keep the dashboard's phase summary in sync with the checklist state.
   if (saved.__completedDays !== completedDays) {
-    saveProgress({...saved, __completedDays: completedDays});
+    await saveProgress({...saved, __completedDays: completedDays});
   }
 
   const percent = Math.round(completedTasks / totalTasks * 100);
