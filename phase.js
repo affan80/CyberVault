@@ -1016,7 +1016,7 @@ function renderDays() {
 async function updateProgress() {
   const saved = getProgress();
   const totalTasks = config.days.reduce((sum, day) => sum + day.tasks.length, 0);
-  const completedTasks = Object.values(saved).filter(Boolean).length;
+  const completedTasks = Object.entries(saved).filter(([key, value]) => key !== "__completedDays" && Boolean(value)).length;
   const completedDays = config.days.filter((day, index) => {
     const dayNumber = (phase - 1) * 10 + index + 1;
     return day.tasks.every((_, taskIndex) => saved[`${dayNumber}-${taskIndex}`]);
