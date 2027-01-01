@@ -128,7 +128,7 @@ try {
   const importedPage = await importedContext.newPage();
   const importedErrors = [];
   importedPage.on('pageerror',e=>importedErrors.push(e.message));
-  importedPage.on('dialog',async d=>{ if(d.type()==='confirm') await d.accept(); else { importedErrors.push(d.message()); await d.dismiss(); } });
+  importedPage.on('dialog',async d=>{ if(d.type()==='confirm') await d.accept(); else if(d.message().includes('imported successfully')) await d.accept(); else { importedErrors.push(d.message()); await d.dismiss(); } });
   await importedPage.goto(`http://127.0.0.1:${port}/workspace.html`,{waitUntil:'load'});
   await importedPage.locator('#importBackup').setInputFiles({name:'workspace-backup.json',mimeType:'application/json',buffer:Buffer.from(backupText)});
   await importedPage.waitForFunction(async()=>{
