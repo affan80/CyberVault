@@ -130,6 +130,16 @@ try{
   await page.waitForFunction(()=>document.querySelector('.day-card input[data-key="11-0"]')?.checked===true);
   console.log('PASS: Migrated legacy checklist entries remain checked after restore and reload.');
 
+  await page.goto(`http://127.0.0.1:${port}/index.html`,{waitUntil:'load'});
+  await page.locator('#resetAll').click();
+  await page.waitForFunction(()=>document.getElementById('overallPercent')?.textContent==='0%');
+  const cleared=await page.evaluate(async()=>{
+    const db=await CyberVaultDB.open();
+    return Promise.all([1,2,3].map(phase=>CyberVaultDB.get(db,'records','cyber-roadmap-phase-'+phase)));
+  });
+  assert(cleared.every(row=>row===undefined),'Reset all must remove backed-up phase progress records as well as localStorage keys.');
+  console.log('PASS: Reset all clears both the localStorage cache and IndexedDB phase progress records.');
+
   assert.equal(errors.length,0,errors.join('; '));
   console.log('Phase progress backup integration checks passed.');
   await context.close();
