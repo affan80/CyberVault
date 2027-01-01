@@ -37,7 +37,7 @@ try {
   await page.goto(`http://127.0.0.1:${port}/notes.html`,{waitUntil:'load'});
   await page.locator('#newNoteFolder').click();
   await page.locator('#noteFolderName').fill('Regression folder');
-  await page.locator('#noteFolderForm button[type="submit"]').click();
+  await page.locator('#noteFolderForm button.primary').click();
   await page.locator('#newNote').click();
   await page.locator('#noteTitle').fill('Regression note');
   await page.locator('#noteContent').fill('Original note content');
