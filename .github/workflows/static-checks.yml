@@ -33,3 +33,5 @@ jobs:
         run: node tests/backup-recovery.mjs
       - name: Run Notes and Workspace browser checks
         run: node tests/notes-workspace-regression.mjs
+      - name: Run Planning and Roadmap browser checks
+        run: node tests/planning-roadmap-regression.mjs
