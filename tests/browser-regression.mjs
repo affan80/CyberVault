@@ -160,6 +160,8 @@ try {
 
   await page.locator('#lgSkillList [data-open-skill]').click();
   await page.locator('#lgSkillDetail').waitFor({ state: 'visible' });
+  await page.waitForTimeout(100);
+  assert(await page.locator('#lgLoadError').isHidden(), 'Opening a skill profile must not raise a load error.');
   const skillProfileState = await page.evaluate(() => ({ detailHidden: document.getElementById('lgSkillDetail').hidden, skillCards: document.querySelectorAll('#lgSkillList [data-open-skill]').length }));
   assert(!skillProfileState.detailHidden && skillProfileState.skillCards > 0, 'Opening a skill must reveal its profile.');
   await page.locator('#addAssessment').click();
