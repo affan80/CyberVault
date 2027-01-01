@@ -1,8 +1,7 @@
 (() => {
   'use strict';
 
-  const DB_NAME = 'cybersecurity-workspace-db';
-  const DB_VERSION = 2;
+  const dbReady = () => window.CyberVaultDB.open();
   const $ = id => document.getElementById(id);
   const uid = () => crypto.randomUUID ? crypto.randomUUID() : 'plan-' + Date.now() + '-' + Math.random().toString(16).slice(2);
   const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
@@ -10,12 +9,6 @@
   const localDate = date => [date.getFullYear(), String(date.getMonth()+1).padStart(2,'0'), String(date.getDate()).padStart(2,'0')].join('-');
   const shiftDate = (value, amount) => { const d = new Date(value + 'T12:00:00'); d.setDate(d.getDate()+amount); return localDate(d); };
   const prettyDate = value => value ? new Date(value + 'T12:00:00').toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}) : 'No target date';
-  const dbReady = () => new Promise((resolve,reject) => {
-    const request = indexedDB.open(DB_NAME, DB_VERSION);
-    request.onupgradeneeded = () => { if (!request.result.objectStoreNames.contains('records')) request.result.createObjectStore('records',{keyPath:'id'}); };
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error);
-  });
   let db;
   const request = (mode, action) => new Promise((resolve,reject) => {
     const tx = db.transaction('records',mode);

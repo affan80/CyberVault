@@ -3,12 +3,7 @@
   const $ = id => document.getElementById(id);
   const localDate = date => [date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-');
   const shiftDate = (date,days) => { const next=new Date(date);next.setDate(next.getDate()+days);return next; };
-  const openDB = () => new Promise((resolve,reject) => {
-    const req=indexedDB.open('cybersecurity-workspace-db',2);
-    req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('records'))req.result.createObjectStore('records',{keyPath:'id'});};
-    req.onsuccess=()=>resolve(req.result);
-    req.onerror=()=>reject(req.error);
-  });
+  const openDB = () => window.CyberVaultDB.open();
   async function loadSummary() {
     try {
       const db=await openDB();
