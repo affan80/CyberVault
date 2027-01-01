@@ -1002,7 +1002,7 @@ function renderDays() {
   }).join("");
 
   root.querySelectorAll("input[type=checkbox]").forEach(input => {
-    input.addEventListener("change", () => {
+    input.addEventListener("change", async () => {
       const data = getProgress();
       data[input.dataset.key] = input.checked;
       await saveProgress(data);
