@@ -232,7 +232,6 @@ try {
   for (const [check, passed] of Object.entries(savedData)) {
     assert(passed, `Learning UI data-integrity check failed: ${check}`);
   }
-  assert.equal(pageErrors.length, 0, pageErrors.join('; '));
   console.log('PASS: Goals, standalone target, milestone, skill, assessment, learning log, reminder and report are linked and persisted correctly.');
 
   // Removing a skill must keep historical learning sessions while cleaning
@@ -257,6 +256,7 @@ try {
   assert.deepEqual(cleanedLog.skillIds,[],'Deleted skill IDs must be removed from the learning log.');
   assert.equal(cleanedLog.primarySkillId,null,'The deleted primary skill must be cleared.');
   console.log('PASS: Deleting a skill preserves learning logs and removes stale skill references.');
+  assert.equal(pageErrors.length, 0, pageErrors.join('; '));
 
   console.log('Browser regression checks passed.');
   await context.close();
