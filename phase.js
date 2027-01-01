@@ -982,6 +982,11 @@ function updateProgress() {
     return day.tasks.every((_, taskIndex) => saved[`${dayNumber}-${taskIndex}`]);
   }).length;
 
+  // Keep the dashboard's phase summary in sync with the checklist state.
+  if (saved.__completedDays !== completedDays) {
+    saveProgress({...saved, __completedDays: completedDays});
+  }
+
   const percent = Math.round(completedTasks / totalTasks * 100);
 
   document.getElementById("progressPercent").textContent = percent + "%";
