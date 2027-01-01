@@ -114,7 +114,53 @@
   $('exportBackup').onclick=async()=>{const records=await all('records'),files=await all('files'),noteVersions=await all('noteVersions'),noteFolders=await all('noteFolders'),noteAttachments=await all('noteAttachments');const pack=async rows=>{const out=[];for(const f of rows){const data=f.blob?await blobToBase64(f.blob):undefined;out.push({...f,blob:undefined,data});}return out;};const backup={format:'cyber-workspace-backup-v1',exportedAt:new Date().toISOString(),records,files:await pack(files),noteVersions,noteFolders,noteAttachments:await pack(noteAttachments)};downloadBlob(new Blob([JSON.stringify(backup)],{type:'application/json'}),'cyber-workspace-backup.json');};
   function blobToBase64(blob){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result).split(',')[1]);r.onerror=reject;r.readAsDataURL(blob);});}
   function downloadBlob(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
-  $('importBackup').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{const data=JSON.parse(await file.text());if(data.format!=='cyber-workspace-backup-v1')throw new Error('Unsupported backup format');if(!confirm(`Import ${data.records.length} records and ${data.files.length} files? Existing records with matching IDs will be replaced.`))return;for(const r of data.records)await put('records',r);for(const f of data.files||[]){const raw=Uint8Array.from(atob(f.data),c=>c.charCodeAt(0));await put('files',{...f,blob:new Blob([raw],{type:f.blobType})});}for(const v of data.noteVersions||[])await put('noteVersions',v);for(const f of data.noteFolders||[])await put('noteFolders',f);for(const a of data.noteAttachments||[]){const raw=Uint8Array.from(atob(a.data),c=>c.charCodeAt(0));await put('noteAttachments',{...a,blob:new Blob([raw],{type:a.type||'application/octet-stream'})});}await refresh();alert('Workspace backup imported.');}catch(err){alert('Could not import backup: '+err.message);}e.target.value='';};
+  function validateBackupRows(rows,label,blobField){
+    if(!Array.isArray(rows))throw new Error(`Backup ${label} must be an array.`);
+    const ids=new Set();
+    return rows.map((item,index)=>{
+      if(!item||typeof item!=='object'||Array.isArray(item)||typeof item.id!=='string'||!item.id.trim())throw new Error(`Backup ${label} item ${index+1} has no valid ID.`);
+      if(ids.has(item.id))throw new Error(`Backup ${label} contains duplicate ID: ${item.id}`);
+      ids.add(item.id);
+      const row={...item};
+      if(Object.prototype.hasOwnProperty.call(row,'data')){
+        if(typeof row.data!=='string'||!/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(row.data))throw new Error(`Backup ${label} contains invalid base64 data for ${row.id}.`);
+        const raw=atob(row.data),bytes=Uint8Array.from(raw,c=>c.charCodeAt(0));
+        row.blob=new Blob([bytes],{type:row[blobField]||'application/octet-stream'});
+        delete row.data;
+      }
+      return row;
+    });
+  }
+  $('importBackup').onchange=async e=>{
+    const file=e.target.files[0];if(!file)return;
+    try{
+      const data=JSON.parse(await file.text());
+      if(!data||data.format!=='cyber-workspace-backup-v1')throw new Error('Unsupported backup format');
+      const records=validateBackupRows(data.records,'records','type');
+      const files=validateBackupRows(data.files||[],'files','blobType');
+      const noteVersions=validateBackupRows(data.noteVersions||[],'note versions','type');
+      const noteFolders=validateBackupRows(data.noteFolders||[],'note folders','type');
+      const noteAttachments=validateBackupRows(data.noteAttachments||[],'note attachments','type');
+      const counts={records:records.length,files:files.length,noteVersions:noteVersions.length,noteFolders:noteFolders.length,noteAttachments:noteAttachments.length};
+      if(!confirm(`Import ${counts.records} records, ${counts.files} files, ${counts.noteVersions} note versions, ${counts.noteFolders} folders and ${counts.noteAttachments} note attachments? Existing items with matching IDs will be replaced.`))return;
+      await new Promise((resolve,reject)=>{
+        let tx;
+        try{
+          tx=db.transaction(['records','files','noteVersions','noteFolders','noteAttachments'],'readwrite');
+          tx.oncomplete=resolve;
+          tx.onabort=()=>reject(tx.error||new Error('Import transaction was aborted.'));
+          tx.onerror=()=>reject(tx.error||new Error('Import transaction failed.'));
+          for(const row of records)tx.objectStore('records').put(row);
+          for(const row of files)tx.objectStore('files').put(row);
+          for(const row of noteVersions)tx.objectStore('noteVersions').put(row);
+          for(const row of noteFolders)tx.objectStore('noteFolders').put(row);
+          for(const row of noteAttachments)tx.objectStore('noteAttachments').put(row);
+        }catch(error){if(tx)tx.abort();reject(error);}
+      });
+      await refresh();alert('Workspace backup imported successfully.');
+    }catch(err){alert('Could not import backup: '+err.message);}
+    e.target.value='';
+  };
   async function init(){try{db=await dbReady();await refresh();}catch(err){alert('This browser could not open local workspace storage. Try a current version of Chrome, Firefox or Safari. '+err.message);}}
   init();
 })();
