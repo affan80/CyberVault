@@ -37,6 +37,9 @@ assert(db.includes('DB_VERSION=3'), 'database schema version must remain 3');
 assert(db.includes("'learningBackups'"), 'database must include the backup store');
 const backup = fs.readFileSync('learning-backups.js', 'utf8');
 assert(backup.includes("DB.STORES.filter(name=>name!=='learningBackups')"), 'backup snapshots must not recursively include the backup store');
+const planningDashboard = fs.readFileSync('planning-dashboard.js', 'utf8');
+assert(!planningDashboard.includes('db.close()'), 'shared database connections must not be closed by a page-specific module');
+
 const reports = fs.readFileSync('learning-reports.js', 'utf8');
 assert(reports.includes('sum+(Number(x.durationMinutes)||0)'), 'report duration must count each session once');
 
