@@ -11,6 +11,42 @@
   const all = async (store) => request(store,'readonly',s=>s.getAll());
   const put = async (store,value) => request(store,'readwrite',s=>s.put(value));
   const remove = async (store,id) => request(store,'readwrite',s=>s.delete(id));
+  async function deleteAssessmentAndUnlink(id){
+    return new Promise((resolve,reject)=>{
+      let tx;
+      try{
+        tx=db.transaction(['records','files'],'readwrite');
+        const records=tx.objectStore('records');
+        records.delete(id);
+        const recordRequest=records.getAll();
+        recordRequest.onsuccess=()=>{
+          for(const record of recordRequest.result){
+            if(record.assessmentId===id){
+              record.assessmentId='';
+              record.updatedAt=new Date().toISOString();
+              records.put(record);
+            }
+          }
+        };
+        const files=tx.objectStore('files');
+        const fileRequest=files.getAll();
+        fileRequest.onsuccess=()=>{
+          for(const file of fileRequest.result){
+            if(file.assessmentId===id){
+              file.assessmentId='';
+              files.put(file);
+            }
+          }
+        };
+        tx.oncomplete=resolve;
+        tx.onabort=()=>reject(tx.error||new Error('Assessment deletion was aborted.'));
+        tx.onerror=()=>reject(tx.error||new Error('Assessment deletion failed.'));
+      }catch(error){
+        if(tx)tx.abort();
+        reject(error);
+      }
+    });
+  }
   const get = async (store,id) => request(store,'readonly',s=>s.get(id));
   async function refresh(){
     const rows=await all('records'); Object.keys(state).forEach(k=>state[k]=rows.filter(x=>x.kind===k).sort((a,b)=>(b.updatedAt||b.createdAt||'').localeCompare(a.updatedAt||a.createdAt||'')));
@@ -86,7 +122,19 @@
   document.body.addEventListener('click',async e=>{
     const action=e.target.closest('[data-action]'); if(action){const {action:act,kind,id}=action.dataset;
       if(act==='edit'){const rec=await get('records',id);if(rec)openForm(kind,rec);}
-      if(act==='delete'&&confirm('Delete this record? Related uploaded files will remain in the file library.')){await remove('records',id);await refresh();}
+      if(act==='delete'){
+        const record=await get('records',id);
+        if(!record)return;
+        const isAssessment=record.kind==='assessments';
+        const message=isAssessment
+          ?'Delete this assessment? Related findings, notes, links, reports and uploaded files will be kept but unlinked.'
+          :'Delete this record? Related uploaded files will remain in the file library.';
+        if(confirm(message)){
+          if(isAssessment)await deleteAssessmentAndUnlink(id);
+          else await remove('records',id);
+          await refresh();
+        }
+      }
       if(act==='view'){if(kind==='assessments')await showAssessment(id);else await showRecord(kind,id);}
       if(act==='download-file')await downloadFile(id);
       if(act==='delete-file'&&confirm('Remove this uploaded file permanently from this browser?')){await remove('files',id);await refresh();}
