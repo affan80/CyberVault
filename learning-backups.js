@@ -134,21 +134,21 @@ function installPortableControls(){
  controls.style.cssText='display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:16px 0';
  controls.innerHTML='<button class="primary" id="exportPortableBackup" type="button">Download backup file</button><button id="choosePortableBackup" type="button">Import backup file</button><input id="portableBackupFile" type="file" accept=".json,application/json" hidden><span id="portableBackupStatus" class="muted" role="status" aria-live="polite"></span>';
  heading.before(controls);
- $('exportPortableBackup').addEventListener('click',async()=>{
-  const button=$('exportPortableBackup');button.disabled=true;$('portableBackupStatus').textContent='Preparing a complete backup…';
-  try{const backup=await exportPortable();$('portableBackupStatus').textContent='Downloaded '+backup.totalRecords+' records, including attached files.';}
-  catch(error){$('portableBackupStatus').textContent='Export failed: '+error.message;}
+ controls.querySelector('#exportPortableBackup').addEventListener('click',async()=>{
+  const button=controls.querySelector('#exportPortableBackup');button.disabled=true;controls.querySelector('#portableBackupStatus').textContent='Preparing a complete backup…';
+  try{const backup=await exportPortable();controls.querySelector('#portableBackupStatus').textContent='Downloaded '+backup.totalRecords+' records, including attached files.';}
+  catch(error){controls.querySelector('#portableBackupStatus').textContent='Export failed: '+error.message;}
   finally{button.disabled=false;}
  });
- $('choosePortableBackup').addEventListener('click',()=>$('portableBackupFile').click());
- $('portableBackupFile').addEventListener('change',async event=>{
+ controls.querySelector('#choosePortableBackup').addEventListener('click',()=>controls.querySelector('#portableBackupFile').click());
+ controls.querySelector('#portableBackupFile').addEventListener('change',async event=>{
   const file=event.target.files?.[0];if(!file)return;
   try{
    const backup=await readPortableFile(file);selectedBackup=backup;
    $('restoreBackupSummary').textContent='EXTERNAL FILE · '+file.name+' · '+new Date(backup.createdAt).toLocaleString()+' · '+backup.totalRecords+' records. '+countsText(backup);
    $('restoreConfirmation').value='';$('backupRestoreDialog').showModal();
-   $('portableBackupStatus').textContent='Backup validated. Review the restore preview before continuing.';
-  }catch(error){$('portableBackupStatus').textContent='Import rejected: '+error.message;}
+   controls.querySelector('#portableBackupStatus').textContent='Backup validated. Review the restore preview before continuing.';
+  }catch(error){controls.querySelector('#portableBackupStatus').textContent='Import rejected: '+error.message;}
   finally{event.target.value='';}
  });
 }
