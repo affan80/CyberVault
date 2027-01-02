@@ -276,6 +276,8 @@ try {
     return !targets.some(row=>row.id===ids.targetId)&&!milestones.some(row=>row.id===ids.milestoneId);
   },deletionFixture,{timeout:10000});
   console.log('PASS: Goal deletion preserves linked targets as standalone; target deletion removes its milestones.');
+  const skillCardForDeletion=page.locator('#lgSkillList .lg-card').filter({hasText:'Browser test: Linux administration'});
+  await skillCardForDeletion.locator('[data-open-skill]').click();
 
   // Removing a skill must keep historical learning sessions while cleaning
   // every reference to the deleted skill in the same transaction.
