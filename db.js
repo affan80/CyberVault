@@ -1,6 +1,7 @@
 (() => {
 'use strict';
-const DB_NAME='cybersecurity-workspace-db',DB_VERSION=3;
+// Version 4 is a schema-compatible cache-busting upgrade. Existing stores and records are preserved.
+const DB_NAME='cybersecurity-workspace-db',DB_VERSION=4;
 const STORES=Object.freeze(['records','files','noteVersions','noteFolders','noteAttachments','noteSettings','learningLogs','learningGoals','learningTargets','learningMilestones','learningSkills','learningAssessments','learningReports','learningReminders','learningBackups']);
 const connections=new Map();
 function ensureStore(db,name){if(!db.objectStoreNames.contains(name))db.createObjectStore(name,{keyPath:'id'});}
