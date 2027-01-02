@@ -128,3 +128,14 @@ const reports = fs.readFileSync('learning-reports.js', 'utf8');
 assert(reports.includes('sum+(Number(x.durationMinutes)||0)'), 'report duration must count each session once');
 
 console.log('CyberVault static integration checks passed.');
+
+
+const sharedAccessibilityStyles = fs.readFileSync('style.css', 'utf8');
+for (const file of appPages) {
+  const source = fs.readFileSync(file, 'utf8');
+  assert(source.includes('class="skip-link" href="#main-content"'), file + ' must provide a keyboard skip link');
+  assert(source.includes('<main') && source.includes('id="main-content"'), file + ' must provide the skip-link main landmark');
+}
+for (const rule of ['.skip-link:focus', ':focus-visible', 'prefers-reduced-motion: reduce', 'forced-colors: active']) {
+  assert(sharedAccessibilityStyles.includes(rule), 'shared styles must include accessibility rule: ' + rule);
+}
