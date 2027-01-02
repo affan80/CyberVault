@@ -59,6 +59,7 @@ try{
  const invalid=path.join(os.tmpdir(),'cybervault-invalid-import.json');
  fs.writeFileSync(invalid,JSON.stringify({format:'not-cybervault',backup:{}}));
  await page.locator('#portableBackupFile').setInputFiles(invalid);
+ await page.waitForFunction(()=>document.querySelector('#portableBackupStatus')?.textContent.startsWith('Import rejected'));
  assert.match(await page.locator('#portableBackupStatus').textContent(),/Import rejected/);
  assert.equal(await page.evaluate(async()=>(await CyberVaultDB.get(await CyberVaultDB.open(),'records','portable-test-note')).title),'Portable original');
  fs.rmSync(invalid,{force:true});
