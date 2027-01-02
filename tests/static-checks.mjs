@@ -84,6 +84,17 @@ const workspaceStyles = fs.readFileSync('workspace.css', 'utf8');
 assert(workspaceStyles.includes('@media(max-width:900px)'), 'workspace styles must adapt the section navigation for smaller screens');
 assert(workspaceStyles.includes('@media(max-width:680px)'), 'workspace styles must provide a mobile layout');
 
+const notesPage = fs.readFileSync('notes.html', 'utf8');
+assert(notesPage.includes('href="notes.css"'), 'Notes must load its dedicated responsive design layer');
+for (const id of ['newNote','newNoteFolder','notesFolderList','notesSearch','notesTypeFilter','notesStats','notesRecent','notesList','notesCollections','noteEditorDialog','noteEditorForm','noteTitle','noteContent','notePreview','noteAttachmentsInput','noteVersionHistory','noteHistoryDialog','noteHistoryList','noteSyncDialog']) {
+  assert(notesPage.includes('id="' + id + '"'), 'Notes must preserve its existing application target: ' + id);
+}
+assert(notesPage.includes('notes-heading-copy'), 'Notes must use the refreshed knowledge-base hero');
+assert(notesPage.includes('notes-local-status'), 'Notes must communicate local-first storage');
+const notesStyles = fs.readFileSync('notes.css', 'utf8');
+assert(notesStyles.includes('@media (max-width: 900px)'), 'Notes styles must adapt the layout for tablets');
+assert(notesStyles.includes('@media (max-width: 680px)'), 'Notes styles must provide a mobile layout');
+
 const db = fs.readFileSync('db.js', 'utf8');
 assert(db.includes('DB_VERSION=3'), 'database schema version must remain 3');
 assert(db.includes("'learningBackups'"), 'database must include the backup store');
