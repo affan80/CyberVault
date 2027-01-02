@@ -1,0 +1,85 @@
+/* Roadmap dashboard and 30-day phase experience */
+.roadmap-dashboard-hero{padding-top:48px;padding-bottom:34px}
+.roadmap-dashboard-hero .dashboard-intro{max-width:700px}
+.roadmap-dashboard-hero .dashboard-intro h1{letter-spacing:-.045em;line-height:1.02}
+.roadmap-dashboard-hero .dashboard-progress{position:relative;overflow:hidden;border-color:#2b4657;background:radial-gradient(circle at 100% 0%,rgba(97,230,173,.12),transparent 48%),linear-gradient(145deg,#14263a,#0d1928)}
+.roadmap-dashboard-hero .dashboard-progress:after{content:"";position:absolute;right:-38px;bottom:-70px;width:170px;height:170px;border:1px solid rgba(97,230,173,.13);border-radius:50%;box-shadow:0 0 0 22px rgba(97,230,173,.025),0 0 0 46px rgba(97,230,173,.018);pointer-events:none}
+.roadmap-overview-heading{margin-top:28px;margin-bottom:16px}
+.roadmap-overview-heading h2{font-size:25px;letter-spacing:-.025em}
+.roadmap-phase-grid{align-items:stretch;gap:14px}
+.roadmap-phase-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;min-width:0;overflow:hidden;padding:22px;border-color:#283e52;background:linear-gradient(145deg,#142438,#101a29);transition:transform .18s ease,border-color .18s ease}
+.roadmap-phase-card:before{content:"";position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,#61e6ad,rgba(104,169,255,.25))}
+.roadmap-phase-card:hover{transform:translateY(-3px);border-color:#477765}
+.roadmap-phase-card .kicker{color:#79dcb2}
+.roadmap-phase-card h2{margin:12px 0 8px;font-size:21px;letter-spacing:-.025em}
+.roadmap-phase-card p{min-height:58px;font-size:12px;line-height:1.65}
+.roadmap-phase-card .progress-track{width:100%;margin:12px 0 8px}
+.roadmap-phase-card a{display:inline-flex;align-items:center;gap:7px;margin-top:auto;padding-top:12px;font-size:12px;font-weight:700}
+.roadmap-phase-card a:hover{color:#9af2c9}
+.phase-hero{position:relative;display:block;overflow:hidden;margin:30px 0 24px;padding:30px;border:1px solid #2a4055;border-radius:19px;background:radial-gradient(ellipse at 90% 0%,rgba(97,230,173,.12),transparent 42%),linear-gradient(135deg,#14243a,#0d1827 72%,#111d2b)}
+.phase-hero:after{content:"";position:absolute;z-index:0;right:7%;top:-115px;width:260px;height:260px;border:1px solid rgba(114,224,180,.12);border-radius:50%;box-shadow:0 0 0 30px rgba(114,224,180,.025),0 0 0 62px rgba(114,224,180,.018);pointer-events:none}
+.phase-hero>*{position:relative;z-index:1}
+.phase-hero>#phaseLabel{color:#7ce1b5;font:11px "DM Mono",monospace;letter-spacing:1.5px}
+.phase-hero>#phaseTitle{max-width:800px;margin:11px 0 8px;font-size:clamp(32px,5vw,49px);line-height:1.07;letter-spacing:-.04em}
+.phase-hero>#phaseSubtitle{max-width:700px;color:#a9b9ca;font-size:13px;line-height:1.7}
+.phase-progress-grid{grid-template-columns:minmax(0,1.2fr) minmax(250px,.8fr);gap:13px;margin:22px 0 16px}
+.phase-progress-grid>.panel{min-width:0;border-color:#2b4054;background:linear-gradient(145deg,rgba(20,37,56,.94),rgba(13,25,39,.96))}
+.phase-progress-grid>.panel:first-child{position:relative;overflow:hidden}
+.phase-progress-grid .stat{font-size:48px;letter-spacing:-.05em;color:#7ce2b5}
+.phase-progress-grid .progress-track{height:10px;background:#27384b}
+.phase-progress-grid .progress-fill{background:linear-gradient(90deg,#61e6ad,#68a9ff)}
+.phase-progress-grid>.panel:nth-child(2) h2{display:inline-block;margin:8px 0 3px;font-size:25px;letter-spacing:-.03em}
+.phase-progress-grid>.panel:nth-child(2) p{margin:2px 0 14px;font-size:11px}
+.phase-hero>.note{position:relative;margin:17px 0 0;border:1px solid rgba(255,212,121,.18);border-left:3px solid #ffd479;background:rgba(52,43,24,.56);color:#e8d8b4}
+.phase-daily-heading{margin:30px 0 14px}
+.phase-daily-heading h2{font-size:23px;letter-spacing:-.025em}
+.phase-daily-heading button{border-color:#684044;color:#ffd0d0;background:#321f2a}
+.phase-daily-heading button:hover{background:#482832}
+.phase-day-list{display:grid;gap:15px}
+.phase-day-list .day-card{margin:0;border-color:#2a3e52;border-radius:15px;background:linear-gradient(145deg,#142338,#0e1927);box-shadow:0 12px 28px rgba(0,0,0,.12)}
+.phase-day-list .day-head{padding:21px 23px;background:linear-gradient(110deg,#172a40,#142237);border-bottom:1px solid #2a3e52}
+.phase-day-list .day-number{display:inline-flex;padding:6px 9px;border:1px solid rgba(97,230,173,.2);border-radius:30px;background:rgba(25,64,52,.26);color:#80e4b8;font-size:10px}
+.phase-day-list .day-head h2{margin:12px 0 7px;font-size:20px;letter-spacing:-.02em}
+.phase-day-list .day-head p{max-width:800px;font-size:12px;line-height:1.65}
+.phase-day-list .tag{border-color:#2c4557;background:rgba(10,23,36,.35);color:#a9bbcd}
+.phase-day-list .day-body{padding:22px}
+.phase-day-list .day-body>h3{margin:20px 0 9px;font-size:14px;color:#e4edf5}
+.phase-day-list .day-body>h3:first-child{margin-top:0}
+.phase-day-list .day-body>p{font-size:12px}
+.phase-day-list .day-body>ul{display:flex;flex-wrap:wrap;gap:7px 20px;padding-left:18px;color:#a9b9ca;font-size:12px;line-height:1.7}
+.phase-day-list .check-item{padding:10px 11px;border:1px solid transparent;border-bottom-color:#26384b;border-radius:7px;font-size:12px}
+.phase-day-list .check-item:hover{border-color:#294a43;background:rgba(25,61,50,.18)}
+.phase-day-list .check-item input{width:17px;height:17px;accent-color:#61e6ad}
+.phase-day-list .content-grid{gap:12px;margin:18px 0}
+.phase-day-list .resource-card{border-radius:12px;border-color:#2a4054;background:#101e2e;padding:18px}
+.phase-day-list .resource-card h3{color:#83dfb8}
+.phase-day-list .resource-card p,.phase-day-list .resource-card li{font-size:11px}
+.phase-day-list .resource-link{border-bottom-color:#293d50;font-size:11px}
+.phase-day-list .do-dont{gap:12px}
+.phase-day-list .do-box,.phase-day-list .dont-box{border-radius:12px;background:#101b29;padding:15px}
+.phase-day-list .do-box li,.phase-day-list .dont-box li{font-size:11px}
+.phase-day-list .deliverable{margin-top:15px;padding:15px;border-radius:11px;background:rgba(16,54,42,.55);border-color:#285d48}
+.phase-day-list .deliverable p{margin:6px 0 0;font-size:12px;line-height:1.6}
+.phase-hero:focus-within,.phase-day-list :focus-visible,.roadmap-phase-card :focus-visible{outline:2px solid #78e2b6;outline-offset:3px}
+@media (max-width: 900px){
+ .roadmap-phase-grid{grid-template-columns:1fr 1fr}
+ .roadmap-phase-card p{min-height:0}
+ .phase-hero{padding:25px}
+ .phase-progress-grid{grid-template-columns:1fr 1fr}
+}
+@media (max-width: 680px){
+ .roadmap-dashboard-hero{padding-top:28px;padding-bottom:20px}
+ .roadmap-phase-grid{grid-template-columns:1fr}
+ .roadmap-phase-card{padding:19px}
+ .phase-hero{margin:18px 0;padding:20px 17px}
+ .phase-hero:after{right:-115px;top:-130px}
+ .phase-hero>#phaseTitle{font-size:32px}
+ .phase-progress-grid{grid-template-columns:1fr;gap:9px;margin:17px 0 12px}
+ .phase-progress-grid .stat{font-size:42px}
+ .phase-daily-heading{align-items:flex-start;flex-direction:column}
+ .phase-daily-heading button{width:100%}
+ .phase-day-list .day-head,.phase-day-list .day-body{padding:17px}
+ .phase-day-list .content-grid,.phase-day-list .do-dont{grid-template-columns:1fr}
+ .phase-day-list .day-head h2{font-size:18px}
+ .phase-day-list .check-item{font-size:11px}
+}
