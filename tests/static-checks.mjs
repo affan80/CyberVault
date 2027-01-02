@@ -49,6 +49,17 @@ for (const id of ['overallPercent','overallBar','overallTasks','bar1','bar2','ba
 assert(dashboard.includes('dashboard-hero'), 'dashboard must use the refreshed workspace hero');
 assert(dashboard.includes('class="nav-menu"'), 'dashboard must group roadmap phases in the navigation');
 
+const learningPage = fs.readFileSync('learning.html', 'utf8');
+for (const id of ['learningLogsSection','learningGoalsSection','learningTargetsSection','learningSkillsSection','learningReportsSection','learningRemindersSection','learningBackupSection']) {
+  assert(learningPage.includes('id="' + id + '"'), 'learning page must provide a section destination: ' + id);
+  assert(learningPage.includes('href="#' + id + '"'), 'learning page quick navigation must link to: ' + id);
+}
+for (const id of ['lgActiveGoals','lgOpenTargets','lgCompletedMilestones','lgOverdueTargets','lgLogSessions','lgLogMinutes','lgLogToday','lgGoalList','lgTargetList','lgSkillList','lgReportList','lgReminderList']) {
+  assert(learningPage.includes('id="' + id + '"'), 'learning page must preserve its existing data target: ' + id);
+}
+assert(learningPage.includes('learning-hero-copy'), 'learning page must use the refreshed hero');
+assert(learningPage.includes('learning-jump-nav'), 'learning page must provide section navigation');
+
 const db = fs.readFileSync('db.js', 'utf8');
 assert(db.includes('DB_VERSION=3'), 'database schema version must remain 3');
 assert(db.includes("'learningBackups'"), 'database must include the backup store');
