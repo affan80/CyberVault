@@ -267,8 +267,8 @@ try {
     return !goals.some(row=>row.id===ids.goalId)&&!!target&&target.goalId===null&&
       milestones.some(row=>row.id===ids.milestoneId);
   },deletionFixture,{timeout:10000});
-  const targetCard=page.locator('#lgTargetList .lg-target-card').filter({hasText:'Browser test: linked target for deletion'});
-  await targetCard.locator('[data-delete-target]').click();
+  const targetDeletionCard=page.locator('#lgTargetList .lg-target-card').filter({hasText:'Browser test: linked target for deletion'});
+  await targetDeletionCard.locator('[data-delete-target]').click();
   await page.waitForFunction(async(ids)=>{
     const db=await CyberVaultDB.open();
     const targets=await CyberVaultDB.getAll(db,'learningTargets');
