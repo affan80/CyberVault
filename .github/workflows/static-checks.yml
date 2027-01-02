@@ -29,6 +29,8 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Run browser regression checks
         run: node tests/browser-regression.mjs
+      - name: Run responsive and accessibility browser checks
+        run: node tests/responsive-accessibility.mjs
       - name: Run backup and recovery browser checks
         run: node tests/backup-recovery.mjs
       - name: Run portable backup browser checks
