@@ -92,15 +92,15 @@ try {
 
   // Deleting a note must remove its record, versions and attachments atomically.
   await page.locator('#notesRecent [data-note-delete]').first().click();
-  await page.waitForFunction(async()=>{
+  await page.waitForFunction(async(id)=>{
     const db=await CyberVaultDB.open();
     const records=await CyberVaultDB.getAll(db,'records');
     const versions=await CyberVaultDB.getAll(db,'noteVersions');
     const attachments=await CyberVaultDB.getAll(db,'noteAttachments');
-    return !records.some(r=>r.title==='Regression note')&&
-      !versions.some(v=>v.noteId==='${noteState.note.id}')&&
-      !attachments.some(a=>a.noteId==='${noteState.note.id}');
-  },null,{timeout:10000});
+    return !records.some(r=>r.id===id)&&
+      !versions.some(v=>v.noteId===id)&&
+      !attachments.some(a=>a.noteId===id);
+  },noteState.note.id,{timeout:10000});
   const deletedNoteState=await page.evaluate(async(id)=>{
     const db=await CyberVaultDB.open();
     const [records,versions,attachments]=await Promise.all([
