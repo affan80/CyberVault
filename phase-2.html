@@ -12,17 +12,25 @@
 </head>
 <body data-phase="2">
   <div class="topbar">
-    <div class="container topbar-inner">
-      <div class="logo">CyberVault</div>
-      <nav class="nav">
-        <a href="index.html">Dashboard</a>
-        <a href="phase-1.html">Phase 1</a>
-        <a href="phase-2.html">Phase 2</a>
-        <a href="phase-3.html">Phase 3</a>
-        <a href="workspace.html">Workspace</a>
-      <a href="planning.html">Planning</a><a href="notes.html">Notes</a><a href="learning.html">Learning &amp; Growth</a></nav>
-    </div>
+  <div class="container topbar-inner">
+    <a class="logo" href="index.html" aria-label="CyberVault home">Cyber<span>Vault</span></a>
+    <nav class="nav" aria-label="Main navigation">
+      <a href="index.html">Dashboard</a>
+      <a href="planning.html">Planning</a>
+      <a href="workspace.html">Workspace</a>
+      <a href="notes.html">Notes</a>
+      <a href="learning.html">Learning &amp; Growth</a>
+      <details class="nav-menu">
+        <summary class="active" aria-current="page">Roadmap</summary>
+        <div class="nav-dropdown">
+          <a href="phase-1.html">Phase 1 · Foundations</a>
+          <a href="phase-2.html" class="active" aria-current="page">Phase 2 · Security Engineering</a>
+          <a href="phase-3.html">Phase 3 · Career Launch</a>
+        </div>
+      </details>
+    </nav>
   </div>
+</div>
 
   <main class="container">
     <header class="hero">

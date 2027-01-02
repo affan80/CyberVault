@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Cybersecurity Internship Roadmap</title>
+  <title>CyberVault | Security Workspace</title>
   <link rel="stylesheet" href="style.css">
   <script src="db.js" defer></script>
   <script src="learning-backups.js" defer></script>
@@ -12,44 +12,43 @@
 </head>
 <body>
   <div class="topbar">
-    <div class="container topbar-inner">
-      <div class="logo">CyberVault</div>
-      <nav class="nav">
-        <a href="index.html">Dashboard</a>
-        <a href="phase-1.html">Phase 1</a>
-        <a href="phase-2.html">Phase 2</a>
-        <a href="phase-3.html">Phase 3</a>
-        <a href="workspace.html">Workspace</a>
-      <a href="planning.html">Planning</a><a href="notes.html">Notes</a><a href="learning.html">Learning &amp; Growth</a></nav>
-    </div>
+  <div class="container topbar-inner">
+    <a class="logo" href="index.html" aria-label="CyberVault home">Cyber<span>Vault</span></a>
+    <nav class="nav" aria-label="Main navigation">
+      <a href="index.html" class="active" aria-current="page">Dashboard</a>
+      <a href="planning.html">Planning</a>
+      <a href="workspace.html">Workspace</a>
+      <a href="notes.html">Notes</a>
+      <a href="learning.html">Learning &amp; Growth</a>
+      <details class="nav-menu">
+        <summary>Roadmap</summary>
+        <div class="nav-dropdown">
+          <a href="phase-1.html">Phase 1 · Foundations</a>
+          <a href="phase-2.html">Phase 2 · Security Engineering</a>
+          <a href="phase-3.html">Phase 3 · Career Launch</a>
+        </div>
+      </details>
+    </nav>
   </div>
+</div>
 
   <main class="container">
-    <header class="hero">
-      <div class="kicker">30-DAY CYBERSECURITY INTERNSHIP PLAN</div>
-      <h1>Build skills.<br>Prove your skills.</h1>
-      <p>
-        A practical learning roadmap focused on Application Security,
-        VAPT, Red Team fundamentals, security engineering, and internship preparation.
-      </p>
-
-      <div class="hero-grid">
-        <div class="panel">
-          <div class="kicker">OVERALL COMPLETION</div>
-          <div class="stat" id="overallPercent">0%</div>
-          <div class="progress-track">
-            <div class="progress-fill" id="overallBar"></div>
-          </div>
-          <p class="muted" id="overallTasks">0 tasks completed</p>
+    <header class="hero dashboard-hero">
+      <div class="dashboard-intro">
+        <div class="kicker">YOUR CYBERSECURITY WORKSPACE</div>
+        <h1>Learn. Build.<br>Secure.</h1>
+        <p>One place to plan your learning, practice security, capture evidence, and measure your progress.</p>
+        <div class="dashboard-actions">
+          <a class="button-link primary" href="planning.html">Plan your next step</a>
+          <a class="button-link secondary" href="workspace.html">Open workspace</a>
         </div>
-
-        <div class="panel">
-          <div class="kicker">YOUR TARGET</div>
-          <div class="stat">30 Days</div>
-          <p class="muted">
-            3 phases · 30 daily learning sessions · Practical deliverables · Internship applications
-          </p>
-        </div>
+      </div>
+      <div class="panel dashboard-progress">
+        <div class="kicker">ROADMAP COMPLETION</div>
+        <div class="stat" id="overallPercent">0%</div>
+        <div class="progress-track"><div class="progress-fill" id="overallBar"></div></div>
+        <p class="muted" id="overallTasks">0 tasks completed</p>
+        <div class="dashboard-target"><span>Current roadmap</span><strong>30 days · 3 phases</strong></div>
       </div>
     </header>
 
@@ -95,12 +94,7 @@
       </section>
     </div>
 
-    <section class="panel workspace-promo planning-dashboard-promo" style="margin-top:16px">
-      <div class="kicker">PLAN YOUR NEXT STEP</div>
-      <h2>Daily Planner & Custom Roadmaps</h2>
-      <p class="muted">Plan tomorrow, track daily tasks, and build your own learning roadmaps with milestones and progress tracking.</p>
-      <a href="planning.html">Open Planning →</a>
-    </section>
+    
 
 <section class="panel planning-dashboard-summary" style="margin-top:16px">
       <div class="kicker">YOUR PLAN AT A GLANCE</div>
@@ -112,14 +106,9 @@
       </div>
     </section>
 
-    <section class="panel workspace-promo learning-growth-promo" style="margin-top:16px"><div class="kicker">BUILD YOUR SKILLS</div><h2>Learning &amp; Growth</h2><p class="muted">Connect long-term goals with measurable targets and milestones. Track what you plan to learn and what you complete.</p><a href="learning.html">Open Learning &amp; Growth →</a></section>
+    
 
-    <section class="panel workspace-promo" style="margin-top:24px">
-      <div class="kicker">YOUR SECURITY WORKBENCH</div>
-      <h2>Cybersecurity Workspace</h2>
-      <p class="muted">Create security assessments, track findings, upload screenshots and evidence, save reference links, and organize notes and reports in one place.</p>
-      <a href="workspace.html">Open Cybersecurity Workspace →</a>
-    </section>
+    
 
     <div class="section-heading">
       <div>
@@ -167,7 +156,7 @@
   </main>
 
   <footer class="container">
-    Cybersecurity Internship Roadmap · Progress is stored locally in your browser.
+    CyberVault · Your progress and workspace data stay in this browser.
   </footer>
 
   <script>
