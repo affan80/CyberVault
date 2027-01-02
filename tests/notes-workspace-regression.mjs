@@ -91,6 +91,7 @@ try {
   console.log('PASS: Note attachment Blob is saved and associated with the correct note.');
 
   // Deleting a note must remove its record, versions and attachments atomically.
+  await page.locator('#closeNoteEditor').click();
   await page.locator('#notesRecent [data-note-delete]').first().click();
   await page.waitForFunction(async(id)=>{
     const db=await CyberVaultDB.open();
