@@ -7,6 +7,16 @@
   const openDB=()=>window.CyberVaultDB.open();
   const req=(store,mode,fn)=>new Promise((resolve,reject)=>{const t=db.transaction(store,mode),r=fn(t.objectStore(store));r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});
   const all=s=>req(s,'readonly',o=>o.getAll()), get=(s,id)=>req(s,'readonly',o=>o.get(id)), put=(s,v)=>req(s,'readwrite',o=>o.put(v)), del=(s,id)=>req(s,'readwrite',o=>o.delete(id));
+  async function deleteNote(id){
+    if(current?.id===id){clearTimeout(saveTimer);saveTimer=null;current=null;}
+    await window.CyberVaultDB.runTransaction(db,['records','noteVersions','noteAttachments'],'readwrite',tx=>{
+      tx.objectStore('records').delete(id);
+      for(const [store,field] of [['noteVersions','noteId'],['noteAttachments','noteId']]){
+        const request=tx.objectStore(store).getAll();
+        request.onsuccess=()=>request.result.filter(row=>row[field]===id).forEach(row=>tx.objectStore(store).delete(row.id));
+      }
+    });
+  }
   const typeName=t=>({note:'Note',ctf:'CTF journal',lab:'Lab journal',command:'Command',cve:'CVE record',mitre:'MITRE ATT&CK',owasp:'OWASP',ioc:'IOC',investigation:'Investigation'}[t]||'Note');
   function markdown(src){
     let s=esc(src||''); const blocks=[];
@@ -68,7 +78,7 @@
     const edit=e.target.closest('[data-note-edit]');if(edit){openNote(edit.dataset.noteEdit,true);return;}
     const pin=e.target.closest('[data-note-pin]');if(pin){const n=await get('records',pin.dataset.notePin);if(n){n.pinned=!n.pinned;n.updatedAt=new Date().toISOString();await put('records',n);await refresh();}return;}
     const favorite=e.target.closest('[data-note-favorite]');if(favorite){const n=await get('records',favorite.dataset.noteFavorite);if(n){n.favorite=!n.favorite;n.updatedAt=new Date().toISOString();await put('records',n);await refresh();}return;}
-    const remove=e.target.closest('[data-note-delete]');if(remove&&confirm('Permanently delete this note and its saved versions and attachments?')){const id=remove.dataset.noteDelete;for(const v of (await all('noteVersions')).filter(x=>x.noteId===id))await del('noteVersions',v.id);for(const a of (await all('noteAttachments')).filter(x=>x.noteId===id))await del('noteAttachments',a.id);await del('records',id);await refresh();return;}
+    const remove=e.target.closest('[data-note-delete]');if(remove&&confirm('Permanently delete this note and its saved versions and attachments?')){await deleteNote(remove.dataset.noteDelete);await refresh();return;}
     const link=e.target.closest('[data-note-title]');if(link){e.preventDefault();const n=notes.find(x=>x.title.toLowerCase()===link.dataset.noteTitle.toLowerCase());if(n)openNote(n.id);else alert('No note titled “'+link.dataset.noteTitle+'” exists yet.');return;}
     const category=e.target.closest('[data-category-filter]');if(category){activeCategory=category.dataset.categoryFilter;activeFavorite=false;showTab('all');$('notesSearch').value='';$('notesListHeading').textContent=activeCategory+' notes';renderList('notesList',filtered());return;}
     const folder=e.target.closest('[data-folder-filter]');if(folder){activeCategory='';activeFavorite=false;showTab('all');$('notesSearch').value='';const id=folder.dataset.folderFilter;renderList('notesList',notes.filter(n=>n.folderId===id));return;}
