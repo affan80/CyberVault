@@ -90,29 +90,49 @@ try {
   assert.equal(attachmentState.noteId,noteState.note.id);
   console.log('PASS: Note attachment Blob is saved and associated with the correct note.');
 
-  // Deleting a note must remove its record, versions and attachments atomically.
+  // Use a dedicated fixture so the original note remains available for
+  // the subsequent Workspace export/import test.
   await page.locator('#closeNoteEditor').click();
-  await page.locator('#notesRecent [data-note-delete]').first().click();
+  const deletionFixtureId=await page.evaluate(async(originalId)=>{
+    const db=await CyberVaultDB.open();
+    const [records,versions,attachments]=await Promise.all([
+      'records','noteVersions','noteAttachments'
+    ].map(store=>CyberVaultDB.getAll(db,store)));
+    const original=records.find(row=>row.id===originalId);
+    if(!original)throw new Error('Original note fixture is missing.');
+    const id='delete-fixture-note';
+    await CyberVaultDB.put(db,'records',{...original,id,title:'Deletion regression note'});
+    for(const version of versions.filter(row=>row.noteId===originalId)){
+      await CyberVaultDB.put(db,'noteVersions',{...version,id:'delete-fixture-version-'+crypto.randomUUID(),noteId:id});
+    }
+    for(const attachment of attachments.filter(row=>row.noteId===originalId)){
+      await CyberVaultDB.put(db,'noteAttachments',{...attachment,id:'delete-fixture-attachment-'+crypto.randomUUID(),noteId:id});
+    }
+    return id;
+  },noteState.note.id);
+  await page.reload({waitUntil:'load'});
+  await page.locator('#notesRecent').getByText('Deletion regression note').waitFor();
+  await page.locator('#notesRecent [data-note-delete]').filter({has:page.locator('text=Deletion regression note')}).click();
   await page.waitForFunction(async(id)=>{
     const db=await CyberVaultDB.open();
     const records=await CyberVaultDB.getAll(db,'records');
     const versions=await CyberVaultDB.getAll(db,'noteVersions');
     const attachments=await CyberVaultDB.getAll(db,'noteAttachments');
-    return !records.some(r=>r.id===id)&&
-      !versions.some(v=>v.noteId===id)&&
-      !attachments.some(a=>a.noteId===id);
-  },noteState.note.id,{timeout:10000});
+    return !records.some(row=>row.id===id)&&
+      !versions.some(row=>row.noteId===id)&&
+      !attachments.some(row=>row.noteId===id);
+  },deletionFixtureId,{timeout:10000});
   const deletedNoteState=await page.evaluate(async(id)=>{
     const db=await CyberVaultDB.open();
     const [records,versions,attachments]=await Promise.all([
       'records','noteVersions','noteAttachments'
     ].map(store=>CyberVaultDB.getAll(db,store)));
     return {
-      recordExists:records.some(r=>r.id===id),
-      versionCount:versions.filter(v=>v.noteId===id).length,
-      attachmentCount:attachments.filter(a=>a.noteId===id).length
+      recordExists:records.some(row=>row.id===id),
+      versionCount:versions.filter(row=>row.noteId===id).length,
+      attachmentCount:attachments.filter(row=>row.noteId===id).length
     };
-  },noteState.note.id);
+  },deletionFixtureId);
   assert.deepEqual(deletedNoteState,{recordExists:false,versionCount:0,attachmentCount:0});
   console.log('PASS: Note deletion removes the note, its version history and attachments together.');
 
