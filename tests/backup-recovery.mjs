@@ -79,6 +79,50 @@ try {
   assert.equal(retention.total,17,'Only 7 daily, 4 weekly and 6 monthly snapshots should remain.');
   console.log('PASS: Automatic daily/weekly/monthly snapshots are created and retention is capped at 7/4/6.');
 
+  // Invalid snapshots must be rejected before they can appear in the restore UI.
+  await page.evaluate(async () => {
+    const db=await CyberVaultDB.open();
+    const valid=(await CyberVaultDB.getAll(db,'learningBackups')).find(item=>item.type==='daily' && item.data?.records);
+    const duplicate=structuredClone(valid);
+    duplicate.id='invalid-duplicate-row-ids';
+    duplicate.periodKey=duplicate.id;
+    if(duplicate.data.records.length) duplicate.data.records.push({...duplicate.data.records[0]});
+    else duplicate.data.records.push({id:'duplicate-a'},{id:'duplicate-a'});
+    duplicate.manifest.records=duplicate.data.records.length;
+    duplicate.totalRecords=Object.values(duplicate.manifest).reduce((sum,count)=>sum+count,0);
+    await CyberVaultDB.put(db,'learningBackups',duplicate);
+
+    const unexpected=structuredClone(valid);
+    unexpected.id='invalid-unexpected-store';
+    unexpected.periodKey=unexpected.id;
+    const keys=Object.keys(unexpected.data);
+    const removed=keys[keys.length-1];
+    delete unexpected.data[removed];
+    unexpected.data.unexpectedStore=[];
+    delete unexpected.manifest[removed];
+    unexpected.manifest.unexpectedStore=0;
+    await CyberVaultDB.put(db,'learningBackups',unexpected);
+
+    const missingManifest=structuredClone(valid);
+    missingManifest.id='invalid-missing-manifest-store';
+    missingManifest.periodKey=missingManifest.id;
+    delete missingManifest.manifest.files;
+    await CyberVaultDB.put(db,'learningBackups',missingManifest);
+  });
+  await page.reload({waitUntil:'load'});
+  await page.waitForFunction(() => document.querySelectorAll('#lgBackupList [data-restore-backup]').length >= 17,null,{timeout:15000});
+  const rejected = await page.evaluate(async () => {
+    const db=await CyberVaultDB.open();
+    const ids=(await CyberVaultDB.getAll(db,'learningBackups')).map(item=>item.id);
+    return {
+      visible:document.querySelectorAll('#lgBackupList [data-restore-backup]').length,
+      stored:['invalid-duplicate-row-ids','invalid-unexpected-store','invalid-missing-manifest-store'].every(id=>ids.includes(id))
+    };
+  });
+  assert.equal(rejected.visible,17,'Malformed snapshots must not be offered for restore.');
+  assert(rejected.stored,'Validation must reject malformed snapshots without deleting their records.');
+  console.log('PASS: Duplicate row IDs, unexpected stores and incomplete manifests are rejected from restore.');
+
   const backupRows = await page.evaluate(async () => {
     const db=await CyberVaultDB.open();
     const backups=await CyberVaultDB.getAll(db,'learningBackups');
