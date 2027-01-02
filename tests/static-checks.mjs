@@ -60,6 +60,15 @@ for (const id of ['lgActiveGoals','lgOpenTargets','lgCompletedMilestones','lgOve
 assert(learningPage.includes('learning-hero-copy'), 'learning page must use the refreshed hero');
 assert(learningPage.includes('learning-jump-nav'), 'learning page must provide section navigation');
 
+const planningPage = fs.readFileSync('planning.html', 'utf8');
+for (const id of ['todayLabel','statDayTasks','statDayDone','statRoadmaps','statRoadmapTasks','statDeadlines','planning-daily','planning-roadmaps','dailyTaskList','dailyProgressBar','roadmapCards','roadmapTableBody','roadmapDetail']) {
+  assert(planningPage.includes('id="' + id + '"'), 'planning page must preserve its existing UI target: ' + id);
+}
+assert(planningPage.includes('planning-hero-copy'), 'planning page must use the refreshed planning hero');
+assert(planningPage.includes('href="#planning-daily"'), 'planning hero must link to the daily planner');
+assert(planningPage.includes('href="#planning-roadmaps"'), 'planning hero must link to custom roadmaps');
+assert(planningPage.includes('href="planning.css"'), 'planning page must load its dedicated responsive styles');
+
 const db = fs.readFileSync('db.js', 'utf8');
 assert(db.includes('DB_VERSION=3'), 'database schema version must remain 3');
 assert(db.includes("'learningBackups'"), 'database must include the backup store');

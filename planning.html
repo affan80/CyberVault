@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#080c14">
   <title>Planning | CyberVault</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css">\n  <link rel="stylesheet" href="planning.css">
   <script src="db.js" defer></script>
   <script src="learning-backups.js" defer></script>
   <script src="planning.js" defer></script>
@@ -34,11 +34,19 @@
 
   <main class="container workspace-main planning-main">
     <header class="workspace-hero planning-hero">
-      <div><div class="kicker">CYBERVAULT / PERSONAL PRODUCTIVITY</div><h1>Planning</h1><p class="muted">Plan tomorrow with intention and build roadmaps for the bigger goals.</p></div>
-      <div class="planning-date-chip"><span class="muted">TODAY</span><strong id="todayLabel">—</strong></div>
+      <div class="planning-hero-copy">
+        <div class="kicker">CYBERVAULT / PERSONAL PRODUCTIVITY</div>
+        <h1>Make room for <span>meaningful work.</span></h1>
+        <p class="muted">Turn your priorities into a realistic day, then connect the small steps to longer roadmaps.</p>
+        <div class="planning-hero-actions">
+          <a class="planning-action-primary" href="#planning-daily">＋ Plan today's work</a>
+          <a class="planning-action-secondary" href="#planning-roadmaps">Explore roadmaps</a>
+        </div>
+      </div>
+      <div class="planning-date-chip"><span class="muted">TODAY</span><strong id="todayLabel">—</strong><small>One clear next step is enough.</small></div>
     </header>
 
-    <section class="planning-stats" aria-label="Planning summary">
+    <section class="planning-stats planning-overview" aria-label="Planning summary">
       <article class="panel"><span class="muted">Tasks for selected day</span><strong id="statDayTasks">0</strong><small id="statDayDone">0 completed</small></article>
       <article class="panel"><span class="muted">Active roadmaps</span><strong id="statRoadmaps">0</strong><small>Custom learning paths</small></article>
       <article class="panel"><span class="muted">Roadmap tasks</span><strong id="statRoadmapTasks">0%</strong><small>Overall completion</small></article>
