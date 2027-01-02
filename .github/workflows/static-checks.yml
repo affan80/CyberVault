@@ -31,6 +31,8 @@ jobs:
         run: node tests/browser-regression.mjs
       - name: Run backup and recovery browser checks
         run: node tests/backup-recovery.mjs
+      - name: Run portable backup browser checks
+        run: node tests/portable-backup.mjs
       - name: Run Notes and Workspace browser checks
         run: node tests/notes-workspace-regression.mjs
       - name: Run Planning and Roadmap browser checks
