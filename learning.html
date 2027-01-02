@@ -39,8 +39,20 @@
 </div>
   <main class="container workspace-main learning-main">
     <header class="workspace-hero learning-hero">
-      <div><div class="kicker">CYBERVAULT / PERSONAL DEVELOPMENT</div><h1>Learning &amp; Growth</h1><p class="muted">Turn learning intentions into clear goals, measurable targets and practical milestones.</p></div>
-      <div class="learning-local-badge"><span></span> LOCAL-FIRST</div>
+      <div class="learning-hero-copy">
+        <div class="kicker">CYBERVAULT / PERSONAL DEVELOPMENT</div>
+        <h1>Learning that turns into <span>capability.</span></h1>
+        <p class="muted">Set a direction, practise deliberately, capture evidence, and review what is genuinely improving.</p>
+        <div class="learning-hero-actions">
+          <a class="learning-action-primary" href="#learningLogsSection">＋ Record a learning session</a>
+          <a class="learning-action-secondary" href="#learningGoalsSection">Explore your goals</a>
+        </div>
+      </div>
+      <aside class="learning-hero-aside">
+        <div class="learning-local-badge"><span></span> LOCAL-FIRST · PRIVATE BY DESIGN</div>
+        <strong>Progress is more than hours.</strong>
+        <p>Track effort, knowledge, practical ability and confidence as separate signals.</p>
+      </aside>
     </header>
     <p id="lgLoadError" class="note" hidden></p>
     <section class="workspace-stats learning-stats" aria-label="Learning and growth summary">
@@ -49,11 +61,20 @@
       <article class="panel"><span class="muted">Milestones complete</span><strong id="lgCompletedMilestones">0</strong><small>Demonstrated progress</small></article>
       <article class="panel"><span class="muted">Overdue targets</span><strong id="lgOverdueTargets">0</strong><small>Need a review</small></article>
     </section>
+    <nav class="learning-jump-nav" aria-label="Learning workspace sections">
+      <a href="#learningLogsSection"><span>01</span> Learning logs</a>
+      <a href="#learningGoalsSection"><span>02</span> Goals</a>
+      <a href="#learningTargetsSection"><span>03</span> Targets</a>
+      <a href="#learningSkillsSection"><span>04</span> Skills</a>
+      <a href="#learningReportsSection"><span>05</span> Reports</a>
+      <a href="#learningRemindersSection"><span>06</span> Reminders</a>
+      <a href="#learningBackupSection"><span>07</span> Backups</a>
+    </nav>
     <div class="learning-toolbar">
       <label class="learning-search"><span>⌕</span><input id="lgSearch" type="search" placeholder="Search goals and targets..." aria-label="Search goals and targets"></label>
       <div><button id="addGoal" class="primary" type="button">＋ Create goal</button><button id="addTarget" type="button">＋ Create target</button></div>
     </div>
-<section class="learning-section lg-logs-section"><div class="section-heading"><div><div class="kicker">CAPTURE WHAT YOU LEARN</div><h2>Daily Learning Logs</h2><p class="muted">Record each session quickly, then expand it into a detailed learning record whenever needed.</p></div><button class="primary" id="addLearningLog" type="button">＋ New learning log</button></div><div class="lg-log-stats"><article><span>Sessions</span><strong id="lgLogSessions">0</strong></article><article><span>Total learning time</span><strong id="lgLogMinutes">0m</strong></article><article><span>Sessions today</span><strong id="lgLogToday">0</strong></article></div><div class="lg-log-toolbar"><input id="lgLogSearch" type="search" placeholder="Search learning sessions..." aria-label="Search learning sessions"><input id="lgLogDateFilter" type="date" aria-label="Filter by date"><button id="clearLogDate" type="button">Clear date</button></div><div id="lgLogList" class="lg-log-list"></div><div id="lgLogEmpty" class="empty-state" hidden>No learning sessions yet. Capture your first session with Quick Log.</div></section>
+<section class="learning-section lg-logs-section" id="learningLogsSection"><div class="section-heading"><div><div class="kicker">CAPTURE WHAT YOU LEARN</div><h2>Daily Learning Logs</h2><p class="muted">Record each session quickly, then expand it into a detailed learning record whenever needed.</p></div><button class="primary" id="addLearningLog" type="button">＋ New learning log</button></div><div class="lg-log-stats"><article><span>Sessions</span><strong id="lgLogSessions">0</strong></article><article><span>Total learning time</span><strong id="lgLogMinutes">0m</strong></article><article><span>Sessions today</span><strong id="lgLogToday">0</strong></article></div><div class="lg-log-toolbar"><input id="lgLogSearch" type="search" placeholder="Search learning sessions..." aria-label="Search learning sessions"><input id="lgLogDateFilter" type="date" aria-label="Filter by date"><button id="clearLogDate" type="button">Clear date</button></div><div id="lgLogList" class="lg-log-list"></div><div id="lgLogEmpty" class="empty-state" hidden>No learning sessions yet. Capture your first session with Quick Log.</div></section>
     <section class="learning-section">
       <div class="section-heading"><div><div class="kicker">LONG-TERM DIRECTION</div><h2>Goals</h2><p class="muted">Goals describe the outcome you want to achieve over weeks or months.</p></div></div>
       <div id="lgGoalList" class="lg-goal-grid"></div>
@@ -69,7 +90,7 @@
       <div id="lgMilestoneList" class="lg-milestone-list"></div>
       <div id="lgMilestoneEmpty" class="empty-state" hidden>No milestones yet. Add the first small step for this target.</div>
     </section>
-<section class="learning-section"><div class="section-heading"><div><div class="kicker">MEASURE WHAT YOU CAN DO</div><h2>Skill Profiles</h2><p class="muted">Record a baseline, then track knowledge, practical ability and confidence independently.</p></div><button class="primary" id="addSkill" type="button">＋ Add skill</button></div><div id="lgSkillList" class="lg-goal-grid"></div><div id="lgSkillEmpty" class="empty-state" hidden>No skill profiles yet. Add a skill and record your starting baseline.</div></section>
+<section class="learning-section" id="learningSkillsSection"><div class="section-heading"><div><div class="kicker">MEASURE WHAT YOU CAN DO</div><h2>Skill Profiles</h2><p class="muted">Record a baseline, then track knowledge, practical ability and confidence independently.</p></div><button class="primary" id="addSkill" type="button">＋ Add skill</button></div><div id="lgSkillList" class="lg-goal-grid"></div><div id="lgSkillEmpty" class="empty-state" hidden>No skill profiles yet. Add a skill and record your starting baseline.</div></section>
 <section class="panel lg-skill-detail" id="lgSkillDetail" hidden><div class="lg-milestone-head"><div><div class="kicker">SKILL PROFILE</div><h2 id="lgSkillTitle">Skill</h2><p class="muted" id="lgSkillDescription"></p></div><div><button class="primary" id="addAssessment" type="button">＋ Record assessment</button><button id="editSkill" type="button">Edit skill</button><button class="danger-button" id="deleteSkill" type="button">Delete</button><button id="closeSkill" type="button">Close</button></div></div><div class="lg-skill-measurements" id="lgSkillMeasurements"></div><div class="lg-assessment-head"><h3>Assessment history</h3><p class="muted">Self-assessments, knowledge quiz results and practical demonstrations stay separate.</p></div><div id="lgAssessmentHistory" class="lg-assessment-list"></div><div id="lgAssessmentEmpty" class="empty-state" hidden>No assessments recorded yet.</div></section>
 <section class="learning-section" id="learningReportsSection"><div class="section-heading"><div><div class="kicker">REVIEW YOUR PROGRESS</div><h2>Improvement Reports</h2><p class="muted">Daily, weekly and monthly snapshots separate learning effort from demonstrated improvement.</p></div></div><div class="lg-report-toolbar"><select id="lgReportPeriod"><option value="daily">Daily report</option><option value="weekly">Weekly report</option><option value="monthly">Monthly report</option></select><button class="primary" id="generateReport" type="button">Generate report</button><button id="printReport" type="button" disabled>Print / Save PDF</button></div><div class="lg-custom-report"><label>Custom range start<input id="customReportStart" type="date"></label><label>Custom range end<input id="customReportEnd" type="date"></label><button id="generateCustomReport" type="button">Generate custom report</button></div><div class="lg-report-layout"><div><h3>Saved reports</h3><div id="lgReportList" class="lg-report-list"></div><div id="lgReportEmpty" class="empty-state" hidden>No reports saved yet.</div></div><section id="lgReportDetail" class="panel lg-report-detail" hidden><div class="lg-report-detail-head"><div><div class="kicker" id="lgReportType">REPORT</div><h2 id="lgReportTitle"></h2><p class="muted" id="lgReportMeta"></p></div><button id="regenerateReport" type="button">Regenerate</button></div><div id="lgReportContent"></div></section></div></section>
 <section class="learning-section" id="learningRemindersSection"><div class="section-heading"><div><div class="kicker">STAY CONSISTENT</div><h2>Reminders</h2><p class="muted">Manage assessments, deadlines, weekly reviews and daily learning logs.</p></div><button class="primary" id="addReminder" type="button">＋ Add reminder</button></div><div class="lg-reminder-settings panel"><div><h3>Reminder preferences</h3><p class="muted">Dashboard reminders always appear here. Browser notifications are best-effort while this page is open.</p></div><div class="lg-reminder-settings-grid"><label><input id="reminderAssessments" type="checkbox" checked> Assessments</label><label><input id="reminderDeadlines" type="checkbox" checked> Deadlines</label><label><input id="reminderWeekly" type="checkbox" checked> Weekly reviews</label><label><input id="reminderDaily" type="checkbox" checked> Daily logs</label><label>Preferred time<input id="reminderPreferredTime" type="time" value="19:00"></label><label><input id="reminderNotifications" type="checkbox"> Browser notifications</label></div><button id="saveReminderSettings" type="button">Save preferences</button><small id="notificationStatus" class="muted"></small></div><div class="lg-reminder-toolbar"><select id="reminderFilter"><option value="all">All reminders</option><option value="upcoming">Upcoming</option><option value="overdue">Overdue</option><option value="completed">Completed</option></select></div><div id="lgReminderList" class="lg-reminder-list"></div><div id="lgReminderEmpty" class="empty-state" hidden>No reminders match this filter.</div></section>
