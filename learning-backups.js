@@ -14,7 +14,11 @@ function validate(backup){
   for(const row of rows){if(!row||typeof row.id!=='string'||ids.has(row.id))return NaN;ids.add(row.id);}
   return sum+rows.length;
  },0);
- return Number.isFinite(total)&&backup.totalRecords===total&&Object.keys(backup.data).length===STORES.length;
+ const expected=STORES.slice().sort();
+ const dataKeys=Object.keys(backup.data).sort(),manifestKeys=Object.keys(backup.manifest).sort();
+ return Number.isFinite(total)&&backup.totalRecords===total&&
+  dataKeys.length===expected.length&&dataKeys.every((key,index)=>key===expected[index])&&
+  manifestKeys.length===expected.length&&manifestKeys.every((key,index)=>key===expected[index]);
 }
 async function allBackups(){const db=await DB.open();return DB.getAll(db,'learningBackups');}
 async function createSnapshot(type,key){
