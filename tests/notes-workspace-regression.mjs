@@ -112,7 +112,8 @@ try {
   },noteState.note.id);
   await page.reload({waitUntil:'load'});
   await page.locator('#notesRecent').getByText('Deletion regression note').waitFor();
-  await page.locator('#notesRecent [data-note-delete]').filter({has:page.locator('text=Deletion regression note')}).click();
+  const deletionCard=page.locator('#notesRecent .note-item').filter({hasText:'Deletion regression note'});
+  await deletionCard.locator('[data-note-delete]').click();
   await page.waitForFunction(async(id)=>{
     const db=await CyberVaultDB.open();
     const records=await CyberVaultDB.getAll(db,'records');
