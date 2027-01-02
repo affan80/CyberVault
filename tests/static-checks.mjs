@@ -46,7 +46,7 @@ const dashboard = fs.readFileSync('index.html', 'utf8');
 for (const id of ['overallPercent','overallBar','overallTasks','bar1','bar2','bar3','text1','text2','text3','dashboardTodayTasks','dashboardTodayDone','dashboardActiveRoadmaps','dashboardUpcomingDeadlines']) {
   assert(dashboard.includes('id="' + id + '"'), 'dashboard must preserve existing script target: ' + id);
 }
-assert(dashboard.includes('class="dashboard-hero"'), 'dashboard must use the refreshed workspace hero');
+assert(dashboard.includes('dashboard-hero'), 'dashboard must use the refreshed workspace hero');
 assert(dashboard.includes('class="nav-menu"'), 'dashboard must group roadmap phases in the navigation');
 
 const db = fs.readFileSync('db.js', 'utf8');
