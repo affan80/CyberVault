@@ -234,6 +234,51 @@ try {
   }
   console.log('PASS: Goals, standalone target, milestone, skill, assessment, learning log, reminder and report are linked and persisted correctly.');
 
+  // Goal deletion must preserve linked targets as standalone; target deletion
+  // must then remove only that target's milestones.
+  const deletionFixture=await page.evaluate(async()=>{
+    const goal=(await CyberVaultLearningData.list('learningGoals')).find(row=>row.title==='Browser test: build SOC foundations');
+    if(!goal)throw new Error('Goal deletion fixture is missing.');
+    const target=await CyberVaultLearningData.saveTarget({
+      title:'Browser test: linked target for deletion',
+      goalId:goal.id,
+      category:'Practical',
+      priority:'Medium',
+      status:'Planned',
+      completionCriteria:'Verify relationship cleanup.'
+    });
+    const milestone=await CyberVaultLearningData.saveMilestone({
+      targetId:target.id,
+      title:'Browser test: deletion milestone',
+      description:'Must be removed with its target.',
+      status:'Planned'
+    });
+    return {goalId:goal.id,targetId:target.id,milestoneId:milestone.id};
+  });
+  await page.reload({waitUntil:'load'});
+  const goalCard=page.locator('#lgGoalList .lg-card').filter({hasText:'Browser test: build SOC foundations'});
+  await goalCard.locator('[data-delete-goal]').click();
+  await page.waitForFunction(async(ids)=>{
+    const db=await CyberVaultDB.open();
+    const goals=await CyberVaultDB.getAll(db,'learningGoals');
+    const targets=await CyberVaultDB.getAll(db,'learningTargets');
+    const milestones=await CyberVaultDB.getAll(db,'learningMilestones');
+    const target=targets.find(row=>row.id===ids.targetId);
+    return !goals.some(row=>row.id===ids.goalId)&&!!target&&target.goalId===null&&
+      milestones.some(row=>row.id===ids.milestoneId);
+  },deletionFixture,{timeout:10000});
+  const targetDeletionCard=page.locator('#lgTargetList .lg-target-card').filter({hasText:'Browser test: linked target for deletion'});
+  await targetDeletionCard.locator('[data-delete-target]').click();
+  await page.waitForFunction(async(ids)=>{
+    const db=await CyberVaultDB.open();
+    const targets=await CyberVaultDB.getAll(db,'learningTargets');
+    const milestones=await CyberVaultDB.getAll(db,'learningMilestones');
+    return !targets.some(row=>row.id===ids.targetId)&&!milestones.some(row=>row.id===ids.milestoneId);
+  },deletionFixture,{timeout:10000});
+  console.log('PASS: Goal deletion preserves linked targets as standalone; target deletion removes its milestones.');
+  const skillCardForDeletion=page.locator('#lgSkillList .lg-card').filter({hasText:'Browser test: Linux administration'});
+  await skillCardForDeletion.locator('[data-open-skill]').click();
+
   // Removing a skill must keep historical learning sessions while cleaning
   // every reference to the deleted skill in the same transaction.
   await page.locator('#deleteSkill').click();
