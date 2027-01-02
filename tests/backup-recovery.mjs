@@ -123,6 +123,30 @@ try {
   assert(rejected.stored,'Validation must reject malformed snapshots without deleting their records.');
   console.log('PASS: Duplicate row IDs, unexpected stores and incomplete manifests are rejected from restore.');
 
+  // Simulate a storage/write failure by aborting after destructive and
+  // replacement requests have been queued in the same read-write transaction.
+  const atomicity = await page.evaluate(async () => {
+    const db=await CyberVaultDB.open();
+    await CyberVaultDB.put(db,'records',{id:'atomicity-sentinel',kind:'test',title:'Must survive failed transaction'});
+    let rejected=false;
+    try {
+      await CyberVaultDB.runTransaction(db,['records'],'readwrite',tx=>{
+        const store=tx.objectStore('records');
+        store.clear();
+        store.put({id:'atomicity-partial-write',kind:'test',title:'Must not persist'});
+        tx.abort();
+      });
+    } catch(error) { rejected=true; }
+    const sentinel=await CyberVaultDB.get(db,'records','atomicity-sentinel');
+    const partial=await CyberVaultDB.get(db,'records','atomicity-partial-write');
+    return {rejected,sentinelTitle:sentinel?.title,partialExists:!!partial};
+  });
+  assert(atomicity.rejected,'An aborted IndexedDB transaction must report failure.');
+  assert.equal(atomicity.sentinelTitle,'Must survive failed transaction','Aborted clear must not delete pre-existing records.');
+  assert.equal(atomicity.partialExists,false,'Aborted writes must not become visible.');
+  await page.evaluate(async () => CyberVaultDB.delete(await CyberVaultDB.open(),'records','atomicity-sentinel'));
+  console.log('PASS: An interrupted IndexedDB write transaction rolls back both clear and put operations.');
+
   const backupRows = await page.evaluate(async () => {
     const db=await CyberVaultDB.open();
     const backups=await CyberVaultDB.getAll(db,'learningBackups');
