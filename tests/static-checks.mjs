@@ -32,6 +32,23 @@ for (const file of ['index.html','phase-1.html','phase-2.html','phase-3.html','p
   assert.equal((source.match(/src="learning-backups.js"/g) || []).length, 1, file + ' must load the backup service exactly once');
 }
 
+
+const appPages = ['index.html','phase-1.html','phase-2.html','phase-3.html','planning.html','workspace.html','notes.html','learning.html'];
+for (const file of appPages) {
+  const source = fs.readFileSync(file, 'utf8');
+  assert(source.includes('<nav class="nav" aria-label="Main navigation">'), file + ' must use the shared accessible navigation');
+  for (const destination of ['index.html','planning.html','workspace.html','notes.html','learning.html','phase-1.html','phase-2.html','phase-3.html']) {
+    assert(source.includes('href="' + destination + '"'), file + ' must link to ' + destination);
+  }
+  assert(source.includes('aria-current="page"'), file + ' must identify its active destination');
+}
+const dashboard = fs.readFileSync('index.html', 'utf8');
+for (const id of ['overallPercent','overallBar','overallTasks','bar1','bar2','bar3','text1','text2','text3','dashboardTodayTasks','dashboardTodayDone','dashboardActiveRoadmaps','dashboardUpcomingDeadlines']) {
+  assert(dashboard.includes('id="' + id + '"'), 'dashboard must preserve existing script target: ' + id);
+}
+assert(dashboard.includes('class="dashboard-hero"'), 'dashboard must use the refreshed workspace hero');
+assert(dashboard.includes('class="nav-menu"'), 'dashboard must group roadmap phases in the navigation');
+
 const db = fs.readFileSync('db.js', 'utf8');
 assert(db.includes('DB_VERSION=3'), 'database schema version must remain 3');
 assert(db.includes("'learningBackups'"), 'database must include the backup store');
