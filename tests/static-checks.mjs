@@ -69,6 +69,21 @@ assert(planningPage.includes('href="#planning-daily"'), 'planning hero must link
 assert(planningPage.includes('href="#planning-roadmaps"'), 'planning hero must link to custom roadmaps');
 assert(planningPage.includes('href="planning.css"'), 'planning page must load its dedicated responsive styles');
 
+const workspacePage = fs.readFileSync('workspace.html', 'utf8');
+for (const id of ['workspaceStats','statAssessments','statFindings','statFiles','statDocs','recentAssessments','assessmentList','findingList','screenshotList','evidenceList','linkList','reportList','reportFileList','recordDialog','recordForm','detailDialog','detailContent','exportBackup','importBackup','globalFileInput']) {
+  assert(workspacePage.includes('id="' + id + '"'), 'workspace must preserve its existing application target: ' + id);
+}
+for (const view of ['overview','assessments','findings','screenshots','evidence','links','reports']) {
+  assert(workspacePage.includes('data-view="' + view + '"'), 'workspace navigation must retain view: ' + view);
+  assert(workspacePage.includes('id="view-' + view + '"'), 'workspace must retain view container: ' + view);
+}
+assert(workspacePage.includes('workspace-hero-copy'), 'workspace must use the refreshed operations hero');
+assert(workspacePage.includes('workspace-backup-panel'), 'workspace must surface portable backup controls');
+assert(workspacePage.includes('href="workspace.css"'), 'workspace must load its dedicated responsive styles');
+const workspaceStyles = fs.readFileSync('workspace.css', 'utf8');
+assert(workspaceStyles.includes('@media(max-width:900px)'), 'workspace styles must adapt the section navigation for smaller screens');
+assert(workspaceStyles.includes('@media(max-width:680px)'), 'workspace styles must provide a mobile layout');
+
 const db = fs.readFileSync('db.js', 'utf8');
 assert(db.includes('DB_VERSION=3'), 'database schema version must remain 3');
 assert(db.includes("'learningBackups'"), 'database must include the backup store');
