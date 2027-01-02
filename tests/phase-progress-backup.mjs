@@ -63,10 +63,16 @@ try{
     for(const row of rows)await CyberVaultDB.delete(db,'learningBackups',row.id);
   });
   await page.reload({waitUntil:'load'});
+  // Wait for the complete daily/weekly/monthly rotation. Waiting for only
+  // the first snapshot races the remaining asynchronous snapshot writes and
+  // can make the restore UI select a later snapshot of the modified state.
   await page.waitForFunction(async()=>{
     const db=await CyberVaultDB.open();
-    return (await CyberVaultDB.getAll(db,'learningBackups')).length>=1;
-  },null,{timeout:15000});
+    const backups=await CyberVaultDB.getAll(db,'learningBackups');
+    return ['daily','weekly','monthly'].every(type =>
+      backups.some(backup=>backup.type===type)
+    );
+  },null,{timeout:20000});
   const snapshotState=await page.evaluate(async()=>{
     const db=await CyberVaultDB.open();
     const backups=await CyberVaultDB.getAll(db,'learningBackups');
@@ -97,7 +103,7 @@ try{
     localStorage.setItem('cyber-roadmap-phase-1',JSON.stringify({__completedDays:0}));
   });
   await page.goto(`http://127.0.0.1:${port}/learning.html`,{waitUntil:'load'});
-  await page.waitForFunction(()=>document.querySelectorAll('#lgBackupList [data-restore-backup]').length>=1,null,{timeout:15000});
+  await page.waitForFunction(()=>document.querySelectorAll('#lgBackupList [data-restore-backup]').length>=3,null,{timeout:20000});
   await page.locator('#lgBackupList [data-restore-backup]').first().click();
   await page.locator('#backupRestoreDialog').waitFor({state:'visible'});
   await page.locator('#restoreConfirmation').fill('RESTORE');
