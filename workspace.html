@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CyberVault | Workspace</title><link rel="stylesheet" href="style.css">
+  <title>CyberVault | Workspace</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="workspace.css">
   <script src="db.js" defer></script>
   <script src="learning-backups.js" defer></script>
   <script src="workspace.js" defer></script>
@@ -30,15 +30,23 @@
   </div>
 </div>
   <main class="container workspace-main">
-    <header class="workspace-hero"><div><div class="kicker">PERSONAL SECURITY OPERATIONS</div><h1>Cybersecurity Workspace</h1><p class="muted">Document assessments, manage findings, and keep your screenshots, evidence, notes, reports and references connected.</p></div><button class="primary" id="quickAddAssessment">＋ New assessment</button></header>
-    <section class="workspace-stats" id="workspaceStats">
-      <article class="panel"><span class="muted">Assessments</span><strong id="statAssessments">0</strong><small>All recorded assessments</small></article>
-      <article class="panel"><span class="muted">Open findings</span><strong id="statFindings">0</strong><small>Require attention</small></article>
-      <article class="panel"><span class="muted">Stored files</span><strong id="statFiles">0</strong><small>Screenshots and evidence</small></article>
-      <article class="panel"><span class="muted">Notes & reports</span><strong id="statDocs">0</strong><small>Documentation records</small></article>
+    <header class="workspace-hero">
+      <div class="workspace-hero-copy">
+        <div class="kicker">SECURITY OPERATIONS / PERSONAL LAB</div>
+        <h1>Your work. <span>Your evidence.</span> One workspace.</h1>
+        <p class="muted">Keep assessments, findings, original artifacts and reports connected — with your data stored locally in this browser.</p>
+        <div class="workspace-hero-actions"><button class="primary" id="quickAddAssessment">＋ New assessment</button><button class="workspace-secondary-action" data-go="evidence">Browse evidence</button></div>
+      </div>
+      <div class="workspace-hero-aside"><span class="workspace-live-dot"></span><div><strong>Local-first workspace</strong><small>No account or cloud sync required</small></div><span class="workspace-hero-mark">CV / 01</span></div>
+    </header>
+    <section class="workspace-stats" id="workspaceStats" aria-label="Workspace summary">
+      <article class="panel workspace-stat-card"><span class="workspace-stat-label">ASSESSMENTS</span><span class="muted">Assessments</span><strong id="statAssessments">0</strong><small>All recorded assessments</small></article>
+      <article class="panel workspace-stat-card"><span class="workspace-stat-label">NEEDS ATTENTION</span><span class="muted">Open findings</span><strong id="statFindings">0</strong><small>Require attention</small></article>
+      <article class="panel workspace-stat-card"><span class="workspace-stat-label">ARTIFACTS</span><span class="muted">Stored files</span><strong id="statFiles">0</strong><small>Screenshots and evidence</small></article>
+      <article class="panel workspace-stat-card"><span class="workspace-stat-label">DOCUMENTATION</span><span class="muted">Notes & reports</span><strong id="statDocs">0</strong><small>Documentation records</small></article>
     </section>
     <div class="workspace-layout">
-      <aside class="panel workspace-sidebar"><div class="kicker">WORKSPACE</div>
+      <aside class="panel workspace-sidebar" aria-label="Workspace sections"><div class="workspace-sidebar-heading"><div class="kicker">WORKSPACE NAVIGATION</div><small>SELECT A VIEW</small></div>
         <button class="side-link selected" data-view="overview">▦ Overview</button>
         <button class="side-link" data-view="assessments">▤ Assessments</button>
         <button class="side-link" data-view="findings">⌕ Findings</button>
@@ -46,31 +54,31 @@
         <button class="side-link" data-view="evidence">▣ Evidence</button>
         <button class="side-link" data-view="links">↗ References & links</button>
         <button class="side-link" data-view="reports">▧ Reports</button>
-        <div class="sidebar-note">Your workspace data is stored in this browser on this device. Export backups regularly.</div>
+        <div class="sidebar-note"><strong>Keep your data safe</strong><span>Your workspace lives in this browser on this device. Export a backup regularly.</span><button type="button" data-go="overview">Back to overview ↑</button></div>
       </aside>
       <div class="workspace-content">
         <section class="view active" id="view-overview">
-          <div class="section-heading compact"><div><div class="kicker">AT A GLANCE</div><h2>Workspace overview</h2></div></div>
+          <div class="workspace-view-heading"><div><div class="kicker">COMMAND CENTER</div><h2>Workspace overview</h2><p>Recent activity and quick access to your security work.</p></div><span class="workspace-view-index">OVERVIEW / 01</span></div>
           <div class="content-grid">
-            <article class="panel"><div class="kicker">ASSESSMENT MANAGEMENT</div><h3>Record your security work</h3><p class="muted">Create assessments, define authorized scope, record methodology and track remediation.</p><button class="primary" data-go="assessments">Open assessments</button></article>
-            <article class="panel"><div class="kicker">DOCUMENTATION</div><h3>Keep everything connected</h3><p class="muted">Attach screenshots, original evidence, reference links and reports to the relevant assessment.</p><button data-go="evidence">Manage evidence</button></article>
+            <article class="panel workspace-action-card"><div class="workspace-card-index">01 / ASSESSMENTS</div><div class="kicker">ASSESSMENT MANAGEMENT</div><h3>Record your security work</h3><p class="muted">Create assessments, define authorized scope, record methodology and track remediation.</p><button class="primary" data-go="assessments">Open assessments</button></article>
+            <article class="panel workspace-action-card"><div class="workspace-card-index">02 / EVIDENCE</div><div class="kicker">DOCUMENTATION</div><h3>Keep everything connected</h3><p class="muted">Attach screenshots, original evidence, reference links and reports to the relevant assessment.</p><button data-go="evidence">Manage evidence</button></article>
           </div>
           <div class="section-heading compact"><div><div class="kicker">RECENT WORK</div><h2>Recently updated assessments</h2></div><button data-go="assessments">View all</button></div>
           <div id="recentAssessments" class="record-list"></div>
-          <div class="toolbar"><button id="exportBackup">Export workspace backup</button><label class="file-button">Import backup<input id="importBackup" type="file" accept="application/json"></label></div>
+          <div class="workspace-backup-panel"><div><div class="kicker">PORTABLE DATA</div><strong>Own your workspace data</strong><p>Export a portable backup or restore one from a previous session.</p></div><div class="toolbar"><button id="exportBackup">↓ Export backup</button><label class="file-button">↑ Import backup<input id="importBackup" type="file" accept="application/json"></label></div></div>
         </section>
 
         <section class="view" id="view-assessments">
-          <div class="section-heading compact"><div><div class="kicker">SECURITY WORK</div><h2>Assessments</h2></div><button class="primary" id="newAssessment">＋ New assessment</button></div>
+          <div class="workspace-view-heading"><div><div class="kicker">ENGAGEMENT REGISTER</div><h2>Assessments</h2><p>Define scope, record methodology and track authorized security work.</p></div><button class="primary" id="newAssessment">＋ New assessment</button></div>
           <div class="toolbar"><input id="assessmentSearch" placeholder="Search assessments…"><select id="assessmentStatus"><option value="">All statuses</option><option>Draft</option><option>In Progress</option><option>Under Review</option><option>Completed</option><option>Archived</option></select><select id="assessmentTypeFilter"><option value="">All types</option><option>Vulnerability Assessment</option><option>Network Security Assessment</option><option>Web Application Security</option><option>Penetration Testing</option><option>Digital Forensics</option><option>Incident Response</option><option>Security Audit</option><option>Configuration Audit</option><option>Malware Analysis</option><option>Other</option></select></div>
           <div id="assessmentList" class="record-list"></div>
         </section>
 
-        <section class="view" id="view-findings"><div class="section-heading compact"><div><div class="kicker">ISSUE TRACKING</div><h2>Findings</h2></div><button class="primary" id="newFinding">＋ Add finding</button></div><p class="muted">Findings are associated with an assessment and include severity, affected asset, evidence and remediation.</p><div id="findingList" class="record-list"></div></section>
-        <section class="view" id="view-screenshots"><div class="section-heading compact"><div><div class="kicker">VISUAL RECORDS</div><h2>Screenshots</h2></div><button class="primary" data-upload-kind="screenshot">＋ Upload screenshots</button></div><div id="screenshotList" class="file-grid"></div></section>
-        <section class="view" id="view-evidence"><div class="section-heading compact"><div><div class="kicker">ORIGINAL ARTIFACTS</div><h2>Evidence library</h2></div><button class="primary" data-upload-kind="evidence">＋ Upload evidence</button></div><p class="muted">Keep original files unchanged. The workspace calculates a SHA-256 hash when supported so you can verify file integrity.</p><div id="evidenceList" class="record-list"></div></section>
-        <section class="view" id="view-links"><div class="section-heading compact"><div><div class="kicker">REFERENCE MATERIAL</div><h2>References & links</h2></div><button class="primary" id="newLink">＋ Add link</button></div><div id="linkList" class="record-list"></div></section>
-        <section class="view" id="view-reports"><div class="section-heading compact"><div><div class="kicker">DELIVERABLES</div><h2>Reports</h2></div><div class="record-actions"><button class="primary" id="newReport">＋ Add report</button><button data-upload-kind="report">Upload report file</button></div></div><div id="reportList" class="record-list"></div><div class="section-heading compact"><div><h2>Report files</h2></div></div><div id="reportFileList" class="record-list"></div></section>
+        <section class="view" id="view-findings"><div class="workspace-view-heading"><div><div class="kicker">REMEDIATION TRACKER</div><h2>Findings</h2><p>Prioritize observations and keep remediation context attached.</p></div><button class="primary" id="newFinding">＋ Add finding</button></div><p class="muted">Findings are associated with an assessment and include severity, affected asset, evidence and remediation.</p><div id="findingList" class="record-list"></div></section>
+        <section class="view" id="view-screenshots"><div class="workspace-view-heading"><div><div class="kicker">VISUAL RECORDS</div><h2>Screenshots</h2><p>Visual context captured during your assessments.</p></div><button class="primary" data-upload-kind="screenshot">＋ Upload screenshots</button></div><div id="screenshotList" class="file-grid"></div></section>
+        <section class="view" id="view-evidence"><div class="workspace-view-heading"><div><div class="kicker">ORIGINAL ARTIFACTS</div><h2>Evidence library</h2><p>Preserve source files and verify integrity with recorded hashes.</p></div><button class="primary" data-upload-kind="evidence">＋ Upload evidence</button></div><p class="muted">Keep original files unchanged. The workspace calculates a SHA-256 hash when supported so you can verify file integrity.</p><div id="evidenceList" class="record-list"></div></section>
+        <section class="view" id="view-links"><div class="workspace-view-heading"><div><div class="kicker">REFERENCE MATERIAL</div><h2>References & links</h2><p>Keep useful external context tied to the right assessment.</p></div><button class="primary" id="newLink">＋ Add link</button></div><div id="linkList" class="record-list"></div></section>
+        <section class="view" id="view-reports"><div class="workspace-view-heading"><div><div class="kicker">DELIVERABLES</div><h2>Reports</h2><p>Track written outcomes and store exported report files.</p></div><div class="record-actions"><button class="primary" id="newReport">＋ Add report</button><button data-upload-kind="report">Upload report file</button></div></div><div id="reportList" class="record-list"></div><div class="section-heading compact"><div><h2>Report files</h2></div></div><div id="reportFileList" class="record-list"></div></section>
       </div>
     </div>
   </main>
