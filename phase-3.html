@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Phase 3 | Cybersecurity Roadmap</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css"><link rel="stylesheet" href="roadmap.css">
   <script src="db.js" defer></script>
   <script src="learning-backups.js" defer></script>
   <script src="phase.js" defer></script>
@@ -33,12 +33,12 @@
 </div>
 
   <main class="container">
-    <header class="hero">
+    <header class="hero phase-hero">
       <div class="kicker" id="phaseLabel">PHASE 03 · DAYS 21–30</div>
       <h1 id="phaseTitle">Career Launch</h1>
       <p id="phaseSubtitle"></p>
 
-      <div class="hero-grid">
+      <div class="hero-grid phase-progress-grid">
         <div class="panel">
           <div class="kicker">YOUR PHASE PROGRESS</div>
           <div class="stat" id="progressPercent">0%</div>
@@ -62,7 +62,7 @@
       </div>
     </header>
 
-    <div class="section-heading">
+    <div class="section-heading phase-daily-heading">
       <div>
         <div class="kicker">YOUR DAILY PLAN</div>
         <h2>Days 21–30</h2>
@@ -70,7 +70,7 @@
       <button id="resetButton">Reset phase progress</button>
     </div>
 
-    <div id="days"></div>
+    <div id="days" class="phase-day-list"></div>
 
     <div class="panel">
       <h2>Final 30-day completion criteria</h2>

@@ -95,6 +95,27 @@ const notesStyles = fs.readFileSync('notes.css', 'utf8');
 assert(notesStyles.includes('@media (max-width: 900px)'), 'Notes styles must adapt the layout for tablets');
 assert(notesStyles.includes('@media (max-width: 680px)'), 'Notes styles must provide a mobile layout');
 
+const roadmapDashboard = fs.readFileSync('index.html', 'utf8');
+assert(roadmapDashboard.includes('href="roadmap.css"'), 'roadmap dashboard must load its dedicated responsive styles');
+assert(roadmapDashboard.includes('roadmap-dashboard-hero'), 'roadmap dashboard must use the refreshed hero');
+assert(roadmapDashboard.includes('roadmap-phase-grid'), 'roadmap dashboard must group phase cards');
+for (const id of ['overallPercent','overallBar','overallTasks','bar1','bar2','bar3','text1','text2','text3','resetAll']) {
+  assert(roadmapDashboard.includes('id="' + id + '"'), 'roadmap dashboard must preserve progress control: ' + id);
+}
+for (let phaseNumber = 1; phaseNumber <= 3; phaseNumber++) {
+  const phaseHtml = fs.readFileSync('phase-' + phaseNumber + '.html', 'utf8');
+  assert(phaseHtml.includes('href="roadmap.css"'), 'phase ' + phaseNumber + ' must load its dedicated responsive styles');
+  assert(phaseHtml.includes('class="hero phase-hero"'), 'phase ' + phaseNumber + ' must use the refreshed phase hero');
+  assert(phaseHtml.includes('phase-progress-grid'), 'phase ' + phaseNumber + ' must use the refreshed progress layout');
+  assert(phaseHtml.includes('id="days" class="phase-day-list"'), 'phase ' + phaseNumber + ' must preserve its daily task container');
+  for (const id of ['phaseLabel','phaseTitle','phaseSubtitle','progressPercent','progressFill','completedDays','completedTasks','resetButton','days']) {
+    assert(phaseHtml.includes('id="' + id + '"'), 'phase ' + phaseNumber + ' must preserve existing script target: ' + id);
+  }
+}
+const roadmapStyles = fs.readFileSync('roadmap.css', 'utf8');
+assert(roadmapStyles.includes('@media (max-width: 900px)'), 'roadmap styles must adapt to tablet layouts');
+assert(roadmapStyles.includes('@media (max-width: 680px)'), 'roadmap styles must provide mobile layouts');
+
 const db = fs.readFileSync('db.js', 'utf8');
 assert(db.includes('DB_VERSION=3'), 'database schema version must remain 3');
 assert(db.includes("'learningBackups'"), 'database must include the backup store');
