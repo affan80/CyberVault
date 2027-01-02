@@ -75,12 +75,12 @@
       <div><button id="addGoal" class="primary" type="button">＋ Create goal</button><button id="addTarget" type="button">＋ Create target</button></div>
     </div>
 <section class="learning-section lg-logs-section" id="learningLogsSection"><div class="section-heading"><div><div class="kicker">CAPTURE WHAT YOU LEARN</div><h2>Daily Learning Logs</h2><p class="muted">Record each session quickly, then expand it into a detailed learning record whenever needed.</p></div><button class="primary" id="addLearningLog" type="button">＋ New learning log</button></div><div class="lg-log-stats"><article><span>Sessions</span><strong id="lgLogSessions">0</strong></article><article><span>Total learning time</span><strong id="lgLogMinutes">0m</strong></article><article><span>Sessions today</span><strong id="lgLogToday">0</strong></article></div><div class="lg-log-toolbar"><input id="lgLogSearch" type="search" placeholder="Search learning sessions..." aria-label="Search learning sessions"><input id="lgLogDateFilter" type="date" aria-label="Filter by date"><button id="clearLogDate" type="button">Clear date</button></div><div id="lgLogList" class="lg-log-list"></div><div id="lgLogEmpty" class="empty-state" hidden>No learning sessions yet. Capture your first session with Quick Log.</div></section>
-    <section class="learning-section">
+    <section class="learning-section" id="learningGoalsSection">
       <div class="section-heading"><div><div class="kicker">LONG-TERM DIRECTION</div><h2>Goals</h2><p class="muted">Goals describe the outcome you want to achieve over weeks or months.</p></div></div>
       <div id="lgGoalList" class="lg-goal-grid"></div>
       <div id="lgGoalEmpty" class="empty-state" hidden>No goals yet. Create a long-term goal to give your learning a clear direction.</div>
     </section>
-    <section class="learning-section">
+    <section class="learning-section" id="learningTargetsSection">
       <div class="section-heading"><div><div class="kicker">ACTIONABLE OUTCOMES</div><h2>Targets</h2><p class="muted">Targets can belong to a goal or stand alone. Break them into milestones to track completion.</p></div></div>
       <div id="lgTargetList" class="lg-target-list"></div>
       <div id="lgTargetEmpty" class="empty-state" hidden>No targets yet. Add a weekly, monthly, practical or career target.</div>
