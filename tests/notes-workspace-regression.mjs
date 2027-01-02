@@ -90,6 +90,31 @@ try {
   assert.equal(attachmentState.noteId,noteState.note.id);
   console.log('PASS: Note attachment Blob is saved and associated with the correct note.');
 
+  // Deleting a note must remove its record, versions and attachments atomically.
+  await page.locator('#notesRecent [data-note-delete]').first().click();
+  await page.waitForFunction(async()=>{
+    const db=await CyberVaultDB.open();
+    const records=await CyberVaultDB.getAll(db,'records');
+    const versions=await CyberVaultDB.getAll(db,'noteVersions');
+    const attachments=await CyberVaultDB.getAll(db,'noteAttachments');
+    return !records.some(r=>r.title==='Regression note')&&
+      !versions.some(v=>v.noteId==='${noteState.note.id}')&&
+      !attachments.some(a=>a.noteId==='${noteState.note.id}');
+  },null,{timeout:10000});
+  const deletedNoteState=await page.evaluate(async(id)=>{
+    const db=await CyberVaultDB.open();
+    const [records,versions,attachments]=await Promise.all([
+      'records','noteVersions','noteAttachments'
+    ].map(store=>CyberVaultDB.getAll(db,store)));
+    return {
+      recordExists:records.some(r=>r.id===id),
+      versionCount:versions.filter(v=>v.noteId===id).length,
+      attachmentCount:attachments.filter(a=>a.noteId===id).length
+    };
+  },noteState.note.id);
+  assert.deepEqual(deletedNoteState,{recordExists:false,versionCount:0,attachmentCount:0});
+  console.log('PASS: Note deletion removes the note, its version history and attachments together.');
+
   // Workspace: seed records and binary files, export, then import into a clean profile.
   await page.goto(`http://127.0.0.1:${port}/workspace.html`,{waitUntil:'load'});
   await page.locator('#quickAddAssessment').click();
