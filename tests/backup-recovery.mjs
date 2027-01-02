@@ -196,8 +196,8 @@ try {
   assert.equal(restored.attachmentText,'cybervault evidence survives restore');
   assert.equal(restored.fileText,'cybervault evidence survives restore');
   assert.equal(restored.learningLogTitle,'Original learning log');
-  assert.equal(restored.backupCount,17,'Restore must preserve the backup history.');
-  assert.equal(new Set(restored.backupIds).size,17,'Backup history must not contain duplicate IDs.');
+  assert.equal(restored.backupCount,20,'Restore must preserve existing backup history, including rejected snapshots.');
+  assert.equal(new Set(restored.backupIds).size,20,'Backup history must not contain duplicate IDs.');
   console.log('PASS: Restore recovers Notes, Workspace files, Blob attachments and Learning data; backup history remains intact.');
   console.log('Backup and recovery browser checks passed.');
   await context.close();
